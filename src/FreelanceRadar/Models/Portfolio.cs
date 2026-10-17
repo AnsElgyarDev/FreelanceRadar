@@ -9,6 +9,8 @@ public class Portfolio
 
     public string Title { get; set; } = string.Empty;
     public string? Description { get; set; }
+    public string? Role { get; set; }
+    public string? Technologies { get; set; }
     public string? ProjectUrl { get; set; }
     public string? ImageUrl { get; set; }
     public DateOnly? CompletedAt { get; set; }
