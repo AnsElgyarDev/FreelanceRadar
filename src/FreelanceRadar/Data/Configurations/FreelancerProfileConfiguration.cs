@@ -10,7 +10,6 @@ public class FreelancerProfileConfiguration : IEntityTypeConfiguration<Freelance
     {
         builder.HasKey(p => p.Id);
 
-        // One-to-one with User. EF creates a UNIQUE index on UserId automatically for 1:1.
         builder.HasOne(p => p.User)
             .WithOne(u => u.Profile)
             .HasForeignKey<FreelancerProfile>(p => p.UserId)
@@ -20,8 +19,17 @@ public class FreelancerProfileConfiguration : IEntityTypeConfiguration<Freelance
         builder.Property(p => p.Headline).HasMaxLength(150);
         builder.Property(p => p.Bio).HasMaxLength(2000);
         builder.Property(p => p.Country).HasMaxLength(100);
+        builder.Property(p => p.City).HasMaxLength(100);
+        builder.Property(p => p.TimeZone).HasMaxLength(100);
+        builder.Property(p => p.PhoneNumber).HasMaxLength(30);
+        builder.Property(p => p.AdditionalEmail).HasMaxLength(256);
+        builder.Property(p => p.LinkedInUrl).HasMaxLength(500);
+        builder.Property(p => p.GitHubUrl).HasMaxLength(500);
+        builder.Property(p => p.PortfolioWebsiteUrl).HasMaxLength(500);
 
         builder.Property(p => p.ExperienceLevel).HasConversion<string>().HasMaxLength(20);
+        builder.Property(p => p.Availability).HasConversion<string>().HasMaxLength(20);
+        builder.Property(p => p.PreferredWorkType).HasConversion<string>().HasMaxLength(20);
         builder.Property(p => p.PreferredBudgetType).HasConversion<string>().HasMaxLength(20);
         builder.Property(x => x.YearsOfExperience).HasPrecision(3, 1);
 
