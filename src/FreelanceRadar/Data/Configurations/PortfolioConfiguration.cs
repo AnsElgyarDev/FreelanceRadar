@@ -12,6 +12,8 @@ public class PortfolioConfiguration : IEntityTypeConfiguration<Portfolio>
 
         builder.Property(p => p.Title).IsRequired().HasMaxLength(150);
         builder.Property(p => p.Description).HasMaxLength(2000);
+        builder.Property(p => p.Role).HasMaxLength(100);
+        builder.Property(p => p.Technologies).HasMaxLength(500);
         builder.Property(p => p.ProjectUrl).HasMaxLength(500);
         builder.Property(p => p.ImageUrl).HasMaxLength(500);
 
