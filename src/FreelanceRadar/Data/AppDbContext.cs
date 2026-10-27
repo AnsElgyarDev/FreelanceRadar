@@ -12,6 +12,8 @@ public class AppDbContext : DbContext
 
     public DbSet<User> Users => Set<User>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<EmailVerificationToken> EmailVerificationTokens => Set<EmailVerificationToken>();
+    public DbSet<PasswordResetToken> PasswordResetTokens => Set<PasswordResetToken>();
     public DbSet<FreelancerProfile> FreelancerProfiles => Set<FreelancerProfile>();
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<UserCategory> UserCategories => Set<UserCategory>();
@@ -19,6 +21,13 @@ public class AppDbContext : DbContext
     public DbSet<UserSkill> UserSkills => Set<UserSkill>();
     public DbSet<Experience> Experiences => Set<Experience>();
     public DbSet<Portfolio> Portfolios => Set<Portfolio>();
+    public DbSet<Education> Educations => Set<Education>();
+    public DbSet<Certification> Certifications => Set<Certification>();
+    public DbSet<UserLanguage> UserLanguages => Set<UserLanguage>();
+    public DbSet<ProfessionalTrack> ProfessionalTracks => Set<ProfessionalTrack>();
+    public DbSet<UserProfessionalTrack> UserProfessionalTracks => Set<UserProfessionalTrack>();
+    public DbSet<CvFile> CvFiles => Set<CvFile>();
+    public DbSet<CvAnalysis> CvAnalyses => Set<CvAnalysis>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
