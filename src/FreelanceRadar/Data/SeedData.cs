@@ -88,4 +88,22 @@ public static class SeedData
             CategoryId = CategoryIdBySlug[slug]
         }))
         .ToArray();
+
+    private static readonly (string Name, string Slug)[] ProfessionalTrackDefs =
+    [
+        ("Backend Developer", "backend-developer"),
+        ("Frontend Developer", "frontend-developer"),
+        ("Full-Stack Developer", "full-stack-developer"),
+        ("Mobile Developer", "mobile-developer"),
+        ("Data & AI Engineer", "data-ai-engineer"),
+        ("UI/UX Designer", "ui-ux-designer"),
+        ("DevOps & Cloud Engineer", "devops-cloud-engineer"),
+        ("Writer & Translator", "writer-translator"),
+        ("Digital Marketer", "digital-marketer"),
+        ("Other", "other")
+    ];
+
+    public static ProfessionalTrack[] ProfessionalTracks { get; } = ProfessionalTrackDefs
+        .Select((t, i) => new ProfessionalTrack { Id = i + 1, Name = t.Name, Slug = t.Slug })
+        .ToArray();
 }
