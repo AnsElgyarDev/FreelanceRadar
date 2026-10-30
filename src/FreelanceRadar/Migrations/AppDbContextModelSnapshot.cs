@@ -107,6 +107,215 @@ namespace FreelanceRadar.Migrations
                         });
                 });
 
+            modelBuilder.Entity("FreelanceRadar.Models.Certification", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CredentialId")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("CredentialUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateOnly?>("ExpiryDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly?>("IssueDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("IssuingOrganization")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Certifications", t =>
+                        {
+                            t.HasCheckConstraint("CK_Certifications_DateRange", "[IssueDate] IS NULL OR [ExpiryDate] IS NULL OR [ExpiryDate] >= [IssueDate]");
+                        });
+                });
+
+            modelBuilder.Entity("FreelanceRadar.Models.CvAnalysis", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ConfirmedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CvFileId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("ExtractedDataJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CvFileId")
+                        .IsUnique();
+
+                    b.ToTable("CvAnalyses");
+                });
+
+            modelBuilder.Entity("FreelanceRadar.Models.CvFile", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("OriginalFileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<long>("SizeBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("StoragePath")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("CvFiles", t =>
+                        {
+                            t.HasCheckConstraint("CK_CvFiles_Size", "[SizeBytes] > 0");
+                        });
+                });
+
+            modelBuilder.Entity("FreelanceRadar.Models.Education", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Degree")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateOnly?>("EndDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("FieldOfStudy")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("Institution")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateOnly?>("StartDate")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Educations", t =>
+                        {
+                            t.HasCheckConstraint("CK_Educations_DateRange", "[StartDate] IS NULL OR [EndDate] IS NULL OR [EndDate] >= [StartDate]");
+                        });
+                });
+
+            modelBuilder.Entity("FreelanceRadar.Models.EmailVerificationToken", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<DateTime?>("UsedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("EmailVerificationTokens");
+                });
+
             modelBuilder.Entity("FreelanceRadar.Models.Experience", b =>
                 {
                     b.Property<int>("Id")
@@ -155,9 +364,21 @@ namespace FreelanceRadar.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("AdditionalEmail")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("Availability")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
                     b.Property<string>("Bio")
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("City")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("Country")
                         .HasMaxLength(100)
@@ -175,9 +396,25 @@ namespace FreelanceRadar.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<string>("GitHubUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<string>("Headline")
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("LinkedInUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("PortfolioWebsiteUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<decimal?>("PreferredBudgetMax")
                         .HasPrecision(18, 2)
@@ -197,6 +434,14 @@ namespace FreelanceRadar.Migrations
                         .IsUnicode(false)
                         .HasColumnType("char(3)")
                         .IsFixedLength();
+
+                    b.Property<string>("PreferredWorkType")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("TimeZone")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("datetime2");
@@ -219,6 +464,41 @@ namespace FreelanceRadar.Migrations
 
                             t.HasCheckConstraint("CK_FreelancerProfiles_Years", "[YearsOfExperience] IS NULL OR ([YearsOfExperience] >= 0 AND [YearsOfExperience] <= 60)");
                         });
+                });
+
+            modelBuilder.Entity("FreelanceRadar.Models.PasswordResetToken", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<DateTime?>("UsedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("PasswordResetTokens");
                 });
 
             modelBuilder.Entity("FreelanceRadar.Models.Portfolio", b =>
@@ -244,6 +524,14 @@ namespace FreelanceRadar.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<string>("Role")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Technologies")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(150)
@@ -257,6 +545,97 @@ namespace FreelanceRadar.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Portfolios");
+                });
+
+            modelBuilder.Entity("FreelanceRadar.Models.ProfessionalTrack", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.ToTable("ProfessionalTracks");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "Backend Developer",
+                            Slug = "backend-developer"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "Frontend Developer",
+                            Slug = "frontend-developer"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "Full-Stack Developer",
+                            Slug = "full-stack-developer"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Name = "Mobile Developer",
+                            Slug = "mobile-developer"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Name = "Data & AI Engineer",
+                            Slug = "data-ai-engineer"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Name = "UI/UX Designer",
+                            Slug = "ui-ux-designer"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Name = "DevOps & Cloud Engineer",
+                            Slug = "devops-cloud-engineer"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Name = "Writer & Translator",
+                            Slug = "writer-translator"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Name = "Digital Marketer",
+                            Slug = "digital-marketer"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Name = "Other",
+                            Slug = "other"
+                        });
                 });
 
             modelBuilder.Entity("FreelanceRadar.Models.RefreshToken", b =>
@@ -918,6 +1297,10 @@ namespace FreelanceRadar.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("ProfilePhotoUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<string>("Role")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -949,6 +1332,55 @@ namespace FreelanceRadar.Migrations
                     b.ToTable("UserCategories");
                 });
 
+            modelBuilder.Entity("FreelanceRadar.Models.UserLanguage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("LanguageName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Proficiency")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "LanguageName")
+                        .IsUnique();
+
+                    b.ToTable("UserLanguages");
+                });
+
+            modelBuilder.Entity("FreelanceRadar.Models.UserProfessionalTrack", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("ProfessionalTrackId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Level")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("UserId", "ProfessionalTrackId");
+
+                    b.HasIndex("ProfessionalTrackId");
+
+                    b.ToTable("UserProfessionalTracks");
+                });
+
             modelBuilder.Entity("FreelanceRadar.Models.UserSkill", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -975,6 +1407,61 @@ namespace FreelanceRadar.Migrations
                         });
                 });
 
+            modelBuilder.Entity("FreelanceRadar.Models.Certification", b =>
+                {
+                    b.HasOne("FreelanceRadar.Models.User", "User")
+                        .WithMany("Certifications")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("FreelanceRadar.Models.CvAnalysis", b =>
+                {
+                    b.HasOne("FreelanceRadar.Models.CvFile", "CvFile")
+                        .WithOne("Analysis")
+                        .HasForeignKey("FreelanceRadar.Models.CvAnalysis", "CvFileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CvFile");
+                });
+
+            modelBuilder.Entity("FreelanceRadar.Models.CvFile", b =>
+                {
+                    b.HasOne("FreelanceRadar.Models.User", "User")
+                        .WithMany("CvFiles")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("FreelanceRadar.Models.Education", b =>
+                {
+                    b.HasOne("FreelanceRadar.Models.User", "User")
+                        .WithMany("Educations")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("FreelanceRadar.Models.EmailVerificationToken", b =>
+                {
+                    b.HasOne("FreelanceRadar.Models.User", "User")
+                        .WithMany("EmailVerificationTokens")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("FreelanceRadar.Models.Experience", b =>
                 {
                     b.HasOne("FreelanceRadar.Models.User", "User")
@@ -991,6 +1478,17 @@ namespace FreelanceRadar.Migrations
                     b.HasOne("FreelanceRadar.Models.User", "User")
                         .WithOne("Profile")
                         .HasForeignKey("FreelanceRadar.Models.FreelancerProfile", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("FreelanceRadar.Models.PasswordResetToken", b =>
+                {
+                    b.HasOne("FreelanceRadar.Models.User", "User")
+                        .WithMany("PasswordResetTokens")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -1064,6 +1562,36 @@ namespace FreelanceRadar.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("FreelanceRadar.Models.UserLanguage", b =>
+                {
+                    b.HasOne("FreelanceRadar.Models.User", "User")
+                        .WithMany("UserLanguages")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("FreelanceRadar.Models.UserProfessionalTrack", b =>
+                {
+                    b.HasOne("FreelanceRadar.Models.ProfessionalTrack", "ProfessionalTrack")
+                        .WithMany("UserProfessionalTracks")
+                        .HasForeignKey("ProfessionalTrackId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("FreelanceRadar.Models.User", "User")
+                        .WithMany("UserProfessionalTracks")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ProfessionalTrack");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("FreelanceRadar.Models.UserSkill", b =>
                 {
                     b.HasOne("FreelanceRadar.Models.Skill", "Skill")
@@ -1090,6 +1618,16 @@ namespace FreelanceRadar.Migrations
                     b.Navigation("UserCategories");
                 });
 
+            modelBuilder.Entity("FreelanceRadar.Models.CvFile", b =>
+                {
+                    b.Navigation("Analysis");
+                });
+
+            modelBuilder.Entity("FreelanceRadar.Models.ProfessionalTrack", b =>
+                {
+                    b.Navigation("UserProfessionalTracks");
+                });
+
             modelBuilder.Entity("FreelanceRadar.Models.Skill", b =>
                 {
                     b.Navigation("SkillCategories");
@@ -1099,7 +1637,17 @@ namespace FreelanceRadar.Migrations
 
             modelBuilder.Entity("FreelanceRadar.Models.User", b =>
                 {
+                    b.Navigation("Certifications");
+
+                    b.Navigation("CvFiles");
+
+                    b.Navigation("Educations");
+
+                    b.Navigation("EmailVerificationTokens");
+
                     b.Navigation("Experiences");
+
+                    b.Navigation("PasswordResetTokens");
 
                     b.Navigation("Portfolios");
 
@@ -1108,6 +1656,10 @@ namespace FreelanceRadar.Migrations
                     b.Navigation("RefreshTokens");
 
                     b.Navigation("UserCategories");
+
+                    b.Navigation("UserLanguages");
+
+                    b.Navigation("UserProfessionalTracks");
 
                     b.Navigation("UserSkills");
                 });
