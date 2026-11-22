@@ -1,0 +1,24 @@
+# Build output
+**/bin/
+**/obj/
+**/out/
+
+# IDE and OS files
+.vs/
+.vscode/
+.idea/
+*.user
+
+# Git
+.git/
+.gitignore
+
+# Not needed to build the image
+Dockerfile*
+.dockerignore
+tests/
+
+# Never ship local secrets or dev config
+**/appsettings.Development.json
+**/secrets.json
+**/.env
