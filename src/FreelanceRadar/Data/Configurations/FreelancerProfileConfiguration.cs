@@ -1,0 +1,39 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using FreelanceRadar.Models;
+
+namespace FreelanceRadar.Data.Configurations;
+
+public class FreelancerProfileConfiguration : IEntityTypeConfiguration<FreelancerProfile>
+{
+    public void Configure(EntityTypeBuilder<FreelancerProfile> builder)
+    {
+        builder.HasKey(p => p.Id);
+
+        // One-to-one with User. EF creates a UNIQUE index on UserId automatically for 1:1.
+        builder.HasOne(p => p.User)
+            .WithOne(u => u.Profile)
+            .HasForeignKey<FreelancerProfile>(p => p.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Property(p => p.FullName).IsRequired().HasMaxLength(100);
+        builder.Property(p => p.Headline).HasMaxLength(150);
+        builder.Property(p => p.Bio).HasMaxLength(2000);
+        builder.Property(p => p.Country).HasMaxLength(100);
+
+        builder.Property(p => p.ExperienceLevel).HasConversion<string>().HasMaxLength(20);
+        builder.Property(p => p.PreferredBudgetType).HasConversion<string>().HasMaxLength(20);
+
+        builder.Property(p => p.PreferredBudgetMin).HasPrecision(18, 2);
+        builder.Property(p => p.PreferredBudgetMax).HasPrecision(18, 2);
+        builder.Property(p => p.PreferredCurrency).HasMaxLength(3).IsFixedLength().IsUnicode(false);
+
+        builder.ToTable(t =>
+        {
+            t.HasCheckConstraint("CK_FreelancerProfiles_BudgetRange",
+                "[PreferredBudgetMin] IS NULL OR [PreferredBudgetMax] IS NULL OR [PreferredBudgetMin] <= [PreferredBudgetMax]");
+            t.HasCheckConstraint("CK_FreelancerProfiles_Years",
+                "[YearsOfExperience] IS NULL OR [YearsOfExperience] <= 60");
+        });
+    }
+}
