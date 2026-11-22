@@ -61,6 +61,30 @@ namespace FreelanceRadar.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "SkillCategory",
+                columns: table => new
+                {
+                    SkillId = table.Column<int>(type: "int", nullable: false),
+                    CategoryId = table.Column<int>(type: "int", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_SkillCategory", x => new { x.SkillId, x.CategoryId });
+                    table.ForeignKey(
+                        name: "FK_SkillCategory_Categories_CategoryId",
+                        column: x => x.CategoryId,
+                        principalTable: "Categories",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_SkillCategory_Skills_SkillId",
+                        column: x => x.SkillId,
+                        principalTable: "Skills",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Experiences",
                 columns: table => new
                 {
@@ -287,6 +311,65 @@ namespace FreelanceRadar.Migrations
                     { 40, true, "Video Editing", "video editing" }
                 });
 
+            migrationBuilder.InsertData(
+                table: "SkillCategory",
+                columns: new[] { "CategoryId", "SkillId" },
+                values: new object[,]
+                {
+                    { 3, 1 },
+                    { 3, 2 },
+                    { 1, 3 },
+                    { 3, 3 },
+                    { 3, 4 },
+                    { 3, 5 },
+                    { 4, 5 },
+                    { 1, 6 },
+                    { 1, 7 },
+                    { 1, 8 },
+                    { 1, 9 },
+                    { 1, 10 },
+                    { 1, 11 },
+                    { 3, 11 },
+                    { 3, 12 },
+                    { 4, 12 },
+                    { 1, 13 },
+                    { 3, 13 },
+                    { 2, 14 },
+                    { 3, 14 },
+                    { 3, 15 },
+                    { 1, 16 },
+                    { 3, 16 },
+                    { 1, 17 },
+                    { 3, 17 },
+                    { 2, 18 },
+                    { 2, 19 },
+                    { 2, 20 },
+                    { 2, 21 },
+                    { 3, 21 },
+                    { 2, 22 },
+                    { 1, 23 },
+                    { 1, 24 },
+                    { 5, 25 },
+                    { 5, 26 },
+                    { 1, 27 },
+                    { 6, 28 },
+                    { 6, 29 },
+                    { 6, 30 },
+                    { 6, 31 },
+                    { 1, 32 },
+                    { 3, 32 },
+                    { 1, 33 },
+                    { 3, 33 },
+                    { 4, 34 },
+                    { 4, 35 },
+                    { 8, 36 },
+                    { 7, 37 },
+                    { 8, 37 },
+                    { 7, 38 },
+                    { 5, 39 },
+                    { 9, 40 }
+                });
+
             migrationBuilder.CreateIndex(
                 name: "IX_Categories_Name",
                 table: "Categories",
@@ -332,6 +415,11 @@ namespace FreelanceRadar.Migrations
                 column: "UserId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_SkillCategory_CategoryId",
+                table: "SkillCategory",
+                column: "CategoryId");
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Skills_NormalizedName",
                 table: "Skills",
                 column: "NormalizedName",
@@ -368,6 +456,9 @@ namespace FreelanceRadar.Migrations
 
             migrationBuilder.DropTable(
                 name: "RefreshTokens");
+
+            migrationBuilder.DropTable(
+                name: "SkillCategory");
 
             migrationBuilder.DropTable(
                 name: "UserCategories");

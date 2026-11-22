@@ -613,6 +613,283 @@ namespace FreelanceRadar.Migrations
                         });
                 });
 
+            modelBuilder.Entity("FreelanceRadar.Models.SkillCategory", b =>
+                {
+                    b.Property<int>("SkillId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CategoryId")
+                        .HasColumnType("int");
+
+                    b.HasKey("SkillId", "CategoryId");
+
+                    b.HasIndex("CategoryId");
+
+                    b.ToTable("SkillCategory");
+
+                    b.HasData(
+                        new
+                        {
+                            SkillId = 1,
+                            CategoryId = 3
+                        },
+                        new
+                        {
+                            SkillId = 2,
+                            CategoryId = 3
+                        },
+                        new
+                        {
+                            SkillId = 3,
+                            CategoryId = 3
+                        },
+                        new
+                        {
+                            SkillId = 3,
+                            CategoryId = 1
+                        },
+                        new
+                        {
+                            SkillId = 4,
+                            CategoryId = 3
+                        },
+                        new
+                        {
+                            SkillId = 5,
+                            CategoryId = 3
+                        },
+                        new
+                        {
+                            SkillId = 5,
+                            CategoryId = 4
+                        },
+                        new
+                        {
+                            SkillId = 6,
+                            CategoryId = 1
+                        },
+                        new
+                        {
+                            SkillId = 7,
+                            CategoryId = 1
+                        },
+                        new
+                        {
+                            SkillId = 8,
+                            CategoryId = 1
+                        },
+                        new
+                        {
+                            SkillId = 9,
+                            CategoryId = 1
+                        },
+                        new
+                        {
+                            SkillId = 10,
+                            CategoryId = 1
+                        },
+                        new
+                        {
+                            SkillId = 11,
+                            CategoryId = 3
+                        },
+                        new
+                        {
+                            SkillId = 11,
+                            CategoryId = 1
+                        },
+                        new
+                        {
+                            SkillId = 12,
+                            CategoryId = 3
+                        },
+                        new
+                        {
+                            SkillId = 12,
+                            CategoryId = 4
+                        },
+                        new
+                        {
+                            SkillId = 13,
+                            CategoryId = 3
+                        },
+                        new
+                        {
+                            SkillId = 13,
+                            CategoryId = 1
+                        },
+                        new
+                        {
+                            SkillId = 14,
+                            CategoryId = 3
+                        },
+                        new
+                        {
+                            SkillId = 14,
+                            CategoryId = 2
+                        },
+                        new
+                        {
+                            SkillId = 15,
+                            CategoryId = 3
+                        },
+                        new
+                        {
+                            SkillId = 16,
+                            CategoryId = 3
+                        },
+                        new
+                        {
+                            SkillId = 16,
+                            CategoryId = 1
+                        },
+                        new
+                        {
+                            SkillId = 17,
+                            CategoryId = 3
+                        },
+                        new
+                        {
+                            SkillId = 17,
+                            CategoryId = 1
+                        },
+                        new
+                        {
+                            SkillId = 18,
+                            CategoryId = 2
+                        },
+                        new
+                        {
+                            SkillId = 19,
+                            CategoryId = 2
+                        },
+                        new
+                        {
+                            SkillId = 20,
+                            CategoryId = 2
+                        },
+                        new
+                        {
+                            SkillId = 21,
+                            CategoryId = 2
+                        },
+                        new
+                        {
+                            SkillId = 21,
+                            CategoryId = 3
+                        },
+                        new
+                        {
+                            SkillId = 22,
+                            CategoryId = 2
+                        },
+                        new
+                        {
+                            SkillId = 23,
+                            CategoryId = 1
+                        },
+                        new
+                        {
+                            SkillId = 24,
+                            CategoryId = 1
+                        },
+                        new
+                        {
+                            SkillId = 25,
+                            CategoryId = 5
+                        },
+                        new
+                        {
+                            SkillId = 26,
+                            CategoryId = 5
+                        },
+                        new
+                        {
+                            SkillId = 27,
+                            CategoryId = 1
+                        },
+                        new
+                        {
+                            SkillId = 28,
+                            CategoryId = 6
+                        },
+                        new
+                        {
+                            SkillId = 29,
+                            CategoryId = 6
+                        },
+                        new
+                        {
+                            SkillId = 30,
+                            CategoryId = 6
+                        },
+                        new
+                        {
+                            SkillId = 31,
+                            CategoryId = 6
+                        },
+                        new
+                        {
+                            SkillId = 32,
+                            CategoryId = 3
+                        },
+                        new
+                        {
+                            SkillId = 32,
+                            CategoryId = 1
+                        },
+                        new
+                        {
+                            SkillId = 33,
+                            CategoryId = 3
+                        },
+                        new
+                        {
+                            SkillId = 33,
+                            CategoryId = 1
+                        },
+                        new
+                        {
+                            SkillId = 34,
+                            CategoryId = 4
+                        },
+                        new
+                        {
+                            SkillId = 35,
+                            CategoryId = 4
+                        },
+                        new
+                        {
+                            SkillId = 36,
+                            CategoryId = 8
+                        },
+                        new
+                        {
+                            SkillId = 37,
+                            CategoryId = 7
+                        },
+                        new
+                        {
+                            SkillId = 37,
+                            CategoryId = 8
+                        },
+                        new
+                        {
+                            SkillId = 38,
+                            CategoryId = 7
+                        },
+                        new
+                        {
+                            SkillId = 39,
+                            CategoryId = 5
+                        },
+                        new
+                        {
+                            SkillId = 40,
+                            CategoryId = 9
+                        });
+                });
+
             modelBuilder.Entity("FreelanceRadar.Models.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -744,6 +1021,25 @@ namespace FreelanceRadar.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("FreelanceRadar.Models.SkillCategory", b =>
+                {
+                    b.HasOne("FreelanceRadar.Models.Category", "Category")
+                        .WithMany("SkillCategories")
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("FreelanceRadar.Models.Skill", "Skill")
+                        .WithMany("SkillCategories")
+                        .HasForeignKey("SkillId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+
+                    b.Navigation("Skill");
+                });
+
             modelBuilder.Entity("FreelanceRadar.Models.UserCategory", b =>
                 {
                     b.HasOne("FreelanceRadar.Models.Category", "Category")
@@ -784,11 +1080,15 @@ namespace FreelanceRadar.Migrations
 
             modelBuilder.Entity("FreelanceRadar.Models.Category", b =>
                 {
+                    b.Navigation("SkillCategories");
+
                     b.Navigation("UserCategories");
                 });
 
             modelBuilder.Entity("FreelanceRadar.Models.Skill", b =>
                 {
+                    b.Navigation("SkillCategories");
+
                     b.Navigation("UserSkills");
                 });
 
