@@ -1,0 +1,61 @@
+namespace FreelanceRadar.Dtos;
+
+// ===================== Requests (what the mobile app sends) =====================
+// Enums travel as strings ("Senior"); dates as "yyyy-MM-dd".
+
+public record UpsertProfileRequest(
+    string? FullName,
+    string? Headline,
+    string? Bio,
+    string? Country,
+    int? YearsOfExperience,
+    string? ExperienceLevel,        // Junior | Mid | Senior | Expert
+    decimal? PreferredBudgetMin,
+    decimal? PreferredBudgetMax,
+    string? PreferredCurrency,      // ISO 4217, e.g. USD
+    string? PreferredBudgetType);   // Any | Fixed | Hourly (default Any)
+
+public record SetCategoriesRequest(List<int>? CategoryIds);
+
+public record SkillInput(int SkillId, string? Level, int? YearsOfExperience);   // Level: Beginner | Intermediate | Advanced | Expert
+
+public record SetSkillsRequest(List<SkillInput>? Skills);
+
+public record ExperienceRequest(string? Title, string? Company, DateOnly? StartDate, DateOnly? EndDate, string? Description);
+
+public record PortfolioRequest(string? Title, string? Description, string? ProjectUrl, string? ImageUrl, DateOnly? CompletedAt);
+
+// ===================== Responses (what the API returns) =====================
+
+public record CategoryResponse(int Id, string Name, string Slug);
+
+public record SkillSummary(int Id, string Name);
+
+public record SkillResponse(int Id, string Name, List<CategoryResponse> Categories);
+
+public record CatalogGroup(CategoryResponse Category, List<SkillSummary> Skills);
+
+public record ProfileSkillResponse(int SkillId, string Name, string? Level, int? YearsOfExperience);
+
+public record ExperienceResponse(int Id, string Title, string? Company, DateOnly StartDate, DateOnly? EndDate, string? Description);
+
+public record PortfolioResponse(int Id, string Title, string? Description, string? ProjectUrl, string? ImageUrl, DateOnly? CompletedAt);
+
+public record ProfileResponse(
+    int Id,
+    string FullName,
+    string? Headline,
+    string? Bio,
+    string? Country,
+    int? YearsOfExperience,
+    string? ExperienceLevel,
+    decimal? PreferredBudgetMin,
+    decimal? PreferredBudgetMax,
+    string? PreferredCurrency,
+    string PreferredBudgetType,
+    List<CategoryResponse> Categories,
+    List<ProfileSkillResponse> Skills,
+    List<ExperienceResponse> Experiences,
+    List<PortfolioResponse> Portfolios,
+    DateTime CreatedAt,
+    DateTime UpdatedAt);
