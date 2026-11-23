@@ -47,6 +47,12 @@ if (app.Environment.IsDevelopment())
     app.MapGet("/", () => Results.Redirect("/scalar/v1")).ExcludeFromDescription();
 }
 
+var api = app.MapGroup("/api");
+api.MapCatalogEndpoints();
+api.MapProfileEndpoints();
+api.MapExperienceEndpoints();
+api.MapPortfolioEndpoints();
+
 app.MapGet("/health", () => Results.Ok(new { status = "healthy" }));
 app.MapAuthEndpoints();
 app.MapUserEndpoints();
