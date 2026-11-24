@@ -23,7 +23,7 @@ public class FreelancerProfileConfiguration : IEntityTypeConfiguration<Freelance
 
         builder.Property(p => p.ExperienceLevel).HasConversion<string>().HasMaxLength(20);
         builder.Property(p => p.PreferredBudgetType).HasConversion<string>().HasMaxLength(20);
-        builder.Property(p => p.YearsOfExperience).HasPrecision(1, 3);
+        builder.Property(x => x.YearsOfExperience).HasPrecision(3, 1);
 
         builder.Property(p => p.PreferredBudgetMin).HasPrecision(18, 2);
         builder.Property(p => p.PreferredBudgetMax).HasPrecision(18, 2);
@@ -34,7 +34,7 @@ public class FreelancerProfileConfiguration : IEntityTypeConfiguration<Freelance
             t.HasCheckConstraint("CK_FreelancerProfiles_BudgetRange",
                 "[PreferredBudgetMin] IS NULL OR [PreferredBudgetMax] IS NULL OR [PreferredBudgetMin] <= [PreferredBudgetMax]");
             t.HasCheckConstraint("CK_FreelancerProfiles_Years",
-                "[YearsOfExperience] IS NULL OR [YearsOfExperience] <= 60");
+                "[YearsOfExperience] IS NULL OR ([YearsOfExperience] >= 0 AND [YearsOfExperience] <= 60)");
         });
     }
 }

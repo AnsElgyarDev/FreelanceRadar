@@ -120,7 +120,7 @@ namespace FreelanceRadar.Migrations
                     Headline = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: true),
                     Bio = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
                     Country = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    YearsOfExperience = table.Column<byte>(type: "tinyint", nullable: true),
+                    YearsOfExperience = table.Column<decimal>(type: "decimal(3,1)", precision: 3, scale: 1, nullable: true),
                     ExperienceLevel = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
                     PreferredBudgetMin = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: true),
                     PreferredBudgetMax = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: true),
@@ -133,7 +133,7 @@ namespace FreelanceRadar.Migrations
                 {
                     table.PrimaryKey("PK_FreelancerProfiles", x => x.Id);
                     table.CheckConstraint("CK_FreelancerProfiles_BudgetRange", "[PreferredBudgetMin] IS NULL OR [PreferredBudgetMax] IS NULL OR [PreferredBudgetMin] <= [PreferredBudgetMax]");
-                    table.CheckConstraint("CK_FreelancerProfiles_Years", "[YearsOfExperience] IS NULL OR [YearsOfExperience] <= 60");
+                    table.CheckConstraint("CK_FreelancerProfiles_Years", "[YearsOfExperience] IS NULL OR ([YearsOfExperience] >= 0 AND [YearsOfExperience] <= 60)");
                     table.ForeignKey(
                         name: "FK_FreelancerProfiles_Users_UserId",
                         column: x => x.UserId,
@@ -228,12 +228,12 @@ namespace FreelanceRadar.Migrations
                     UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     SkillId = table.Column<int>(type: "int", nullable: false),
                     Level = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: true),
-                    YearsOfExperience = table.Column<byte>(type: "tinyint", nullable: true)
+                    YearsOfExperience = table.Column<decimal>(type: "decimal(3,1)", precision: 3, scale: 1, nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_UserSkills", x => new { x.UserId, x.SkillId });
-                    table.CheckConstraint("CK_UserSkills_Years", "[YearsOfExperience] IS NULL OR [YearsOfExperience] <= 60");
+                    table.CheckConstraint("CK_UserSkills_Years", "[YearsOfExperience] IS NULL OR ([YearsOfExperience] >= 0 AND [YearsOfExperience] <= 60)");
                     table.ForeignKey(
                         name: "FK_UserSkills_Skills_SkillId",
                         column: x => x.SkillId,

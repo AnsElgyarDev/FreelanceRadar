@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace FreelanceRadar.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261122162902_InitialSchema")]
+    [Migration("20261124085911_InitialSchema")]
     partial class InitialSchema
     {
         /// <inheritdoc />
@@ -207,8 +207,9 @@ namespace FreelanceRadar.Migrations
                     b.Property<Guid>("UserId")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<byte?>("YearsOfExperience")
-                        .HasColumnType("tinyint");
+                    b.Property<decimal?>("YearsOfExperience")
+                        .HasPrecision(3, 1)
+                        .HasColumnType("decimal(3,1)");
 
                     b.HasKey("Id");
 
@@ -219,7 +220,7 @@ namespace FreelanceRadar.Migrations
                         {
                             t.HasCheckConstraint("CK_FreelancerProfiles_BudgetRange", "[PreferredBudgetMin] IS NULL OR [PreferredBudgetMax] IS NULL OR [PreferredBudgetMin] <= [PreferredBudgetMax]");
 
-                            t.HasCheckConstraint("CK_FreelancerProfiles_Years", "[YearsOfExperience] IS NULL OR [YearsOfExperience] <= 60");
+                            t.HasCheckConstraint("CK_FreelancerProfiles_Years", "[YearsOfExperience] IS NULL OR ([YearsOfExperience] >= 0 AND [YearsOfExperience] <= 60)");
                         });
                 });
 
@@ -960,8 +961,9 @@ namespace FreelanceRadar.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
-                    b.Property<byte?>("YearsOfExperience")
-                        .HasColumnType("tinyint");
+                    b.Property<decimal?>("YearsOfExperience")
+                        .HasPrecision(3, 1)
+                        .HasColumnType("decimal(3,1)");
 
                     b.HasKey("UserId", "SkillId");
 
@@ -969,7 +971,7 @@ namespace FreelanceRadar.Migrations
 
                     b.ToTable("UserSkills", t =>
                         {
-                            t.HasCheckConstraint("CK_UserSkills_Years", "[YearsOfExperience] IS NULL OR [YearsOfExperience] <= 60");
+                            t.HasCheckConstraint("CK_UserSkills_Years", "[YearsOfExperience] IS NULL OR ([YearsOfExperience] >= 0 AND [YearsOfExperience] <= 60)");
                         });
                 });
 
