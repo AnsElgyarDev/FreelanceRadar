@@ -14,7 +14,6 @@ public class FreelancerProfile : IAuditable
     public decimal? YearsOfExperience { get; set; }
     public ExperienceLevel? ExperienceLevel { get; set; }
 
-    // Preferences used by the matching/ranking logic
     public decimal? PreferredBudgetMin { get; set; }
     public decimal? PreferredBudgetMax { get; set; }
     public string? PreferredCurrency { get; set; }   // ISO 4217, e.g. "USD"

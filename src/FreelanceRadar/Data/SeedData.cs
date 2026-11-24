@@ -2,14 +2,8 @@ using FreelanceRadar.Models;
 
 namespace FreelanceRadar.Data;
 
-// Static reference data (seeded by migrations). RULES ("open to add, never modify"):
-//  - Ids are positional and fixed forever: only APPEND new items at the END of a list.
-//  - Never reorder or remove items. To hide a skill, set IsActive = false in a new migration.
-//  - A skill may belong to several categories (many-to-many through SkillCategories).
-//  - Static field/property initializers run top to bottom: keep the order of this file.
 public static class SeedData
 {
-    // ---------------- Categories ----------------
     private static readonly (string Name, string Slug)[] CategoryDefs =
     [
         ("Web Development", "web-development"),
@@ -30,7 +24,6 @@ public static class SeedData
     private static readonly Dictionary<string, int> CategoryIdBySlug =
         Categories.ToDictionary(c => c.Slug, c => c.Id);
 
-    // ---------------- Skills (with their category slugs) ----------------
     private static (string Name, string[] CategorySlugs) S(string name, params string[] categorySlugs)
         => (name, categorySlugs);
 
@@ -88,7 +81,6 @@ public static class SeedData
         })
         .ToArray();
 
-    // An unknown slug throws KeyNotFoundException at startup (fail fast on typos).
     public static SkillCategory[] SkillCategories { get; } = SkillDefs
         .SelectMany((s, i) => s.CategorySlugs.Select(slug => new SkillCategory
         {

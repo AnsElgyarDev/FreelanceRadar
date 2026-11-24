@@ -4,8 +4,6 @@ using FreelanceRadar.Dtos;
 
 namespace FreelanceRadar.Endpoints;
 
-// Read-only reference data the mobile app needs to build its forms (pick skills and categories).
-// Public on purpose: it is static, non-sensitive data. To require login, replace AllowAnonymous with RequireAuthorization.
 public static class CatalogEndpoints
 {
     public static IEndpointRouteBuilder MapCatalogEndpoints(this IEndpointRouteBuilder app)
@@ -14,13 +12,10 @@ public static class CatalogEndpoints
             .WithTags("Catalog").AllowAnonymous()
             .Produces<List<CategoryResponse>>();
 
-        // Flat list; each skill carries its categories. Optional filter: ?categoryId=1
         app.MapGet("/skills", GetSkills)
             .WithTags("Catalog").AllowAnonymous()
             .Produces<List<SkillResponse>>();
 
-        // Grouped by category. A skill that belongs to several categories appears under each of them,
-        // so de-duplicate by skill id when a single flat list is needed.
         app.MapGet("/skills/catalog", GetCatalog)
             .WithTags("Catalog").AllowAnonymous()
             .Produces<List<CatalogGroup>>();

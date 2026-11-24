@@ -7,7 +7,6 @@ using FreelanceRadar.Models;
 
 namespace FreelanceRadar.Endpoints;
 
-// Portfolio projects of the current user. Same ownership rule as experiences (foreign ids behave like missing ones: 404).
 public static class PortfolioEndpoints
 {
     private const int MaxPerUser = 50;

@@ -1,8 +1,5 @@
 namespace FreelanceRadar.Helpers;
 
-// Collects field-level validation errors and turns them into the standard
-// 400 "validation problem" response ({ "errors": { "field": ["message"] } }),
-// the same shape the template's /auth/register already returns.
 public class FieldErrors
 {
     private readonly Dictionary<string, List<string>> _errors = new();

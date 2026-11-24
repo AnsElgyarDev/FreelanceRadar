@@ -1,6 +1,5 @@
 namespace FreelanceRadar.Dtos;
 
-// ===================== Requests (what the mobile app sends) =====================
 // Enums travel as strings ("Senior"); dates as "yyyy-MM-dd".
 
 public record UpsertProfileRequest(
@@ -12,7 +11,7 @@ public record UpsertProfileRequest(
     string? ExperienceLevel,        // Junior | Mid | Senior | Expert
     decimal? PreferredBudgetMin,
     decimal? PreferredBudgetMax,
-    string? PreferredCurrency,      // ISO 4217, e.g. USD
+    string? PreferredCurrency,      // ISO 4217,  USD
     string? PreferredBudgetType);   // Any | Fixed | Hourly (default Any)
 
 public record SetCategoriesRequest(List<int>? CategoryIds);
@@ -25,7 +24,7 @@ public record ExperienceRequest(string? Title, string? Company, DateOnly? StartD
 
 public record PortfolioRequest(string? Title, string? Description, string? ProjectUrl, string? ImageUrl, DateOnly? CompletedAt);
 
-// ===================== Responses (what the API returns) =====================
+// ===================== Responses =====================
 
 public record CategoryResponse(int Id, string Name, string Slug);
 

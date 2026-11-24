@@ -7,8 +7,6 @@ using FreelanceRadar.Models;
 
 namespace FreelanceRadar.Endpoints;
 
-// Work history of the current user. Ownership rule: every query filters by the token's user id,
-// so asking for somebody else's record behaves exactly like asking for one that does not exist (404).
 public static class ExperienceEndpoints
 {
     private const int MaxPerUser = 50;

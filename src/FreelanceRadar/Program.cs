@@ -45,7 +45,8 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
     app.MapScalarApiReference();
     app.MapGet("/", () => Results.Redirect("/scalar/v1")).ExcludeFromDescription();
- 
+    
+    // Swagger For Kharashy 
     // app.UseSwaggerUI(options =>
     // {
     //     options.SwaggerEndpoint("/openapi/v1.json", "v1");

@@ -9,7 +9,6 @@ using FreelanceRadar.Models;
 namespace FreelanceRadar.Endpoints;
 
 // "me" endpoints: every one works on the CURRENT user (taken from the token).
-// There is no user id in any URL, so a user cannot read or change somebody else's data.
 public static partial class ProfileEndpoints
 {
     [GeneratedRegex("^[A-Z]{3}$")]
@@ -118,7 +117,6 @@ public static partial class ProfileEndpoints
         }
         catch (DbUpdateException) when (isNew)
         {
-            // Two simultaneous first-time requests: the unique index on UserId rejected the second one.
             return Results.Problem(statusCode: StatusCodes.Status409Conflict, title: "Profile already exists.");
         }
 

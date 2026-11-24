@@ -13,7 +13,6 @@ public class RequestLogMiddleware
         _logger = logger;
     }
 
-    // Register this BEFORE UseExceptionHandler so the logged status code is the final one (e.g. 500).
     public async Task InvokeAsync(HttpContext context)
     {
         var stopwatch = Stopwatch.StartNew();

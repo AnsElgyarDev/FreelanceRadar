@@ -4,10 +4,6 @@ using Microsoft.Extensions.Options;
 
 namespace FreelanceRadar.Services;
 
-/// <summary>
-/// AES-256-GCM. Output (Base64) layout: nonce (12 bytes) | tag (16 bytes) | cipher text.
-/// A new random nonce is generated per call, so the same text never encrypts to the same output.
-/// </summary>
 public sealed class EncryptionService : IEncryptionService
 {
     private const int NonceSize = 12;
