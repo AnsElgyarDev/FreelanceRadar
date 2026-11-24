@@ -105,7 +105,7 @@ public static partial class ProfileEndpoints
         profile.Headline = headline;
         profile.Bio = bio;
         profile.Country = country;
-        profile.YearsOfExperience = (byte?)request.YearsOfExperience;
+        profile.YearsOfExperience = (decimal?)request.YearsOfExperience;
         profile.ExperienceLevel = level;
         profile.PreferredBudgetMin = request.PreferredBudgetMin;
         profile.PreferredBudgetMax = request.PreferredBudgetMax;

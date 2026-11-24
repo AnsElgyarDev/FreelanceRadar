@@ -34,6 +34,7 @@ public static class CatalogEndpoints
             .OrderBy(c => c.Id)
             .Select(c => new CategoryResponse(c.Id, c.Name, c.Slug))
             .ToListAsync();
+
         return Results.Ok(categories);
     }
 
@@ -53,6 +54,7 @@ public static class CatalogEndpoints
                     .Select(sc => new CategoryResponse(sc.Category.Id, sc.Category.Name, sc.Category.Slug))
                     .ToList()))
             .ToListAsync();
+            
         return Results.Ok(skills);
     }
 

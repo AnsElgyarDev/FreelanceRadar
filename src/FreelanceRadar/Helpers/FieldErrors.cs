@@ -67,9 +67,22 @@ public class FieldErrors
         return Enum.Parse<T>(value);
     }
 
-    public void Years(string field, int? value)
+    public void Years(string field, decimal? value)
     {
-        if (value is < 0 or > 60) Add(field, $"{field} must be between 0 and 60.");
+        if (!value.HasValue) return;
+
+        if (value.Value is < 0m or > 60m)
+        {
+            Add(field, $"{field} must be between 0 and 60.");
+            return;
+        }
+
+        var normalized = decimal.Truncate(value.Value * 10m) / 10m;
+
+        if (normalized != value.Value)
+        {
+            Add(field, $"{field} can have at most 1 decimal place.");
+        }
     }
 
     // Matches decimal(18,2): not negative, at most 2 decimals, at most 16 integer digits.

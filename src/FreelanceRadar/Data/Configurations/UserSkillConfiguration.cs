@@ -21,6 +21,8 @@ public class UserSkillConfiguration : IEntityTypeConfiguration<UserSkill>
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.Property(x => x.Level).HasConversion<string>().HasMaxLength(20);
+        builder.Property(p => p.YearsOfExperience).HasPrecision(1, 3);
+
 
         builder.ToTable(t => t.HasCheckConstraint("CK_UserSkills_Years",
             "[YearsOfExperience] IS NULL OR [YearsOfExperience] <= 60"));

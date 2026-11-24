@@ -8,7 +8,7 @@ public record UpsertProfileRequest(
     string? Headline,
     string? Bio,
     string? Country,
-    int? YearsOfExperience,
+    decimal? YearsOfExperience,
     string? ExperienceLevel,        // Junior | Mid | Senior | Expert
     decimal? PreferredBudgetMin,
     decimal? PreferredBudgetMax,
@@ -17,7 +17,7 @@ public record UpsertProfileRequest(
 
 public record SetCategoriesRequest(List<int>? CategoryIds);
 
-public record SkillInput(int SkillId, string? Level, int? YearsOfExperience);   // Level: Beginner | Intermediate | Advanced | Expert
+public record SkillInput(int SkillId, string? Level, decimal? YearsOfExperience);   // Level: Beginner | Intermediate | Advanced | Expert
 
 public record SetSkillsRequest(List<SkillInput>? Skills);
 
@@ -35,7 +35,7 @@ public record SkillResponse(int Id, string Name, List<CategoryResponse> Categori
 
 public record CatalogGroup(CategoryResponse Category, List<SkillSummary> Skills);
 
-public record ProfileSkillResponse(int SkillId, string Name, string? Level, int? YearsOfExperience);
+public record ProfileSkillResponse(int SkillId, string Name, string? Level, decimal? YearsOfExperience);
 
 public record ExperienceResponse(int Id, string Title, string? Company, DateOnly StartDate, DateOnly? EndDate, string? Description);
 
@@ -47,7 +47,7 @@ public record ProfileResponse(
     string? Headline,
     string? Bio,
     string? Country,
-    int? YearsOfExperience,
+    decimal? YearsOfExperience,
     string? ExperienceLevel,
     decimal? PreferredBudgetMin,
     decimal? PreferredBudgetMax,

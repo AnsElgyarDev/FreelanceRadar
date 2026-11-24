@@ -10,5 +10,5 @@ public class UserSkill
     public Skill Skill { get; set; } = null!;
 
     public SkillLevel? Level { get; set; }
-    public byte? YearsOfExperience { get; set; }
+    public decimal? YearsOfExperience { get; set; }
 }

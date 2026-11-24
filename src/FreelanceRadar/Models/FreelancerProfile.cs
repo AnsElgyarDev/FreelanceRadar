@@ -11,7 +11,7 @@ public class FreelancerProfile : IAuditable
     public string? Headline { get; set; }
     public string? Bio { get; set; }
     public string? Country { get; set; }
-    public byte? YearsOfExperience { get; set; }
+    public decimal? YearsOfExperience { get; set; }
     public ExperienceLevel? ExperienceLevel { get; set; }
 
     // Preferences used by the matching/ranking logic

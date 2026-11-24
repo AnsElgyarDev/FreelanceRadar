@@ -23,6 +23,7 @@ public class FreelancerProfileConfiguration : IEntityTypeConfiguration<Freelance
 
         builder.Property(p => p.ExperienceLevel).HasConversion<string>().HasMaxLength(20);
         builder.Property(p => p.PreferredBudgetType).HasConversion<string>().HasMaxLength(20);
+        builder.Property(p => p.YearsOfExperience).HasPrecision(1, 3);
 
         builder.Property(p => p.PreferredBudgetMin).HasPrecision(18, 2);
         builder.Property(p => p.PreferredBudgetMax).HasPrecision(18, 2);
