@@ -165,7 +165,7 @@ public static partial class ProfileEndpoints
         var v = new FieldErrors();
         if (inputs.Count > 100) v.Add("skills", "At most 100 skills.");
 
-        var parsed = new List<(int SkillId, SkillLevel? Level, byte? Years)>();
+        var parsed = new List<(int SkillId, SkillLevel? Level, decimal? Years)>();
         for (var i = 0; i < inputs.Count; i++)
         {
             var s = inputs[i];
@@ -177,7 +177,7 @@ public static partial class ProfileEndpoints
             if (s.SkillId <= 0) v.Add($"skills[{i}].skillId", "skillId is required.");
             var level = v.EnumValue<SkillLevel>($"skills[{i}].level", s.Level);
             v.Years($"skills[{i}].yearsOfExperience", s.YearsOfExperience);
-            parsed.Add((s.SkillId, level, (byte?)s.YearsOfExperience));
+            parsed.Add((s.SkillId, level, s.YearsOfExperience));
         }
 
         var ids = parsed.Select(p => p.SkillId).ToList();
