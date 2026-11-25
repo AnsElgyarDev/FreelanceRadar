@@ -4,10 +4,11 @@ using FreelanceRadar.Data;
 using FreelanceRadar.Models;
 using FreelanceRadar.Services;
 using System.ComponentModel.DataAnnotations;
+using System.Text.RegularExpressions;
 
 namespace FreelanceRadar.Endpoints;
 
-public record RegisterRequest([RegularExpression("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")]string? Email,[RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\w\s]).{8,}$")] string? Password);
+public record RegisterRequest(string? Email, string? Password);
 public record LoginRequest(string? Email, string? Password);
 
 public static class AuthEndpoints
@@ -29,10 +30,17 @@ public static class AuthEndpoints
     {
         var errors = new Dictionary<string, string[]>();
         var emailInput = request.Email?.Trim();
-        if (string.IsNullOrWhiteSpace(emailInput) || emailInput.Length > 256 || !emailInput.Contains('@'))
-            errors["email"] = ["A valid email is required."];
-        if (string.IsNullOrEmpty(request.Password) || request.Password.Length is < 8 or > 128)
-            errors["password"] = ["Password must be between 8 and 128 characters."];
+        
+        if (string.IsNullOrWhiteSpace(emailInput)
+            || emailInput.Length > 256
+            || !Regex.IsMatch(emailInput, @"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$"))
+            errors["email"] = ["A valid email is required."];     
+        
+        if (string.IsNullOrEmpty(request.Password)
+            || request.Password.Length is < 8 or > 128
+            || !Regex.IsMatch(request.Password, @"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\w\s]).{8,}$"))
+            errors["password"] = ["Password must be 8-128 characters with uppercase, lowercase, a number, and a special character."];        
+        
         if (errors.Count > 0)
             return Results.ValidationProblem(errors);
 
