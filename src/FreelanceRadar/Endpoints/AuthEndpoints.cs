@@ -3,10 +3,11 @@ using Microsoft.EntityFrameworkCore;
 using FreelanceRadar.Data;
 using FreelanceRadar.Models;
 using FreelanceRadar.Services;
+using System.ComponentModel.DataAnnotations;
 
 namespace FreelanceRadar.Endpoints;
 
-public record RegisterRequest(string? Email, string? Password);
+public record RegisterRequest([RegularExpression("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")]string? Email,[RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\w\s]).{8,}$")] string? Password);
 public record LoginRequest(string? Email, string? Password);
 
 public static class AuthEndpoints
@@ -58,7 +59,6 @@ public static class AuthEndpoints
         var email = (request.Email ?? string.Empty).Trim().ToLowerInvariant();
         var user = await db.Users.FirstOrDefaultAsync(u => u.Email == email);
 
-        // Same message for unknown email and wrong password, so accounts can't be probed.
         if (user is null ||
             hasher.VerifyHashedPassword(user, user.PasswordHash, request.Password ?? string.Empty)
                 == PasswordVerificationResult.Failed)
