@@ -5,6 +5,7 @@ using FreelanceRadar.Data;
 using FreelanceRadar.Helpers;
 using FreelanceRadar.Models;
 using FreelanceRadar.Services;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace FreelanceRadar.Endpoints;
 
@@ -38,7 +39,9 @@ public static class AuthEndpoints
         var emailInput = request.Email?.Trim();
         if (string.IsNullOrWhiteSpace(emailInput)
             || emailInput.Length > 256
-            || !Regex.IsMatch(emailInput, @"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$"))
+            || !Regex.IsMatch(emailInput, @"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$")
+            || emailInput.Length > 254      
+            || emailInput.IndexOf('@') > 64)
             v.Add("email", "A valid email is required.");
 
         if (string.IsNullOrEmpty(request.Password)
@@ -52,7 +55,7 @@ public static class AuthEndpoints
 
         if (await db.Users.AnyAsync(u => u.Email == email))
             return Results.Problem(statusCode: StatusCodes.Status409Conflict, title: "Email is already registered.");
-
+                    
         var user = new User
         {
             Email = email,
