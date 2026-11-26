@@ -1,14 +1,14 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using System.Text.RegularExpressions;
 using FreelanceRadar.Data;
+using FreelanceRadar.Helpers;
 using FreelanceRadar.Models;
 using FreelanceRadar.Services;
-using System.ComponentModel.DataAnnotations;
-using System.Text.RegularExpressions;
 
 namespace FreelanceRadar.Endpoints;
 
-public record RegisterRequest(string? Email, string? Password);
+public record RegisterRequest(string? FullName, string? Email, string? Password, string? Country);
 public record LoginRequest(string? Email, string? Password);
 
 public static class AuthEndpoints
@@ -28,35 +28,61 @@ public static class AuthEndpoints
         AppDbContext db,
         IPasswordHasher<User> hasher)
     {
-        var errors = new Dictionary<string, string[]>();
+        var v = new FieldErrors();
+
+        var fullName = v.Text("fullName", request.FullName, true, 100);
+        if (fullName is { Length: < 2 })
+            v.Add("fullName", "fullName must be at least 2 characters.");
+        var country = v.Text("country", request.Country, false, 100);
+
         var emailInput = request.Email?.Trim();
-        
         if (string.IsNullOrWhiteSpace(emailInput)
             || emailInput.Length > 256
             || !Regex.IsMatch(emailInput, @"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$"))
-            errors["email"] = ["A valid email is required."];     
-        
+            v.Add("email", "A valid email is required.");
+
         if (string.IsNullOrEmpty(request.Password)
             || request.Password.Length is < 8 or > 128
             || !Regex.IsMatch(request.Password, @"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\w\s]).{8,}$"))
-            errors["password"] = ["Password must be 8-128 characters with uppercase, lowercase, a number, and a special character."];        
-        
-        if (errors.Count > 0)
-            return Results.ValidationProblem(errors);
+            v.Add("password", "Password must be 8-128 characters with uppercase, lowercase, a number, and a special character.");
+
+        if (v.HasErrors) return v.ToResult();
 
         var email = emailInput!.ToLowerInvariant();
-        
+
         if (await db.Users.AnyAsync(u => u.Email == email))
             return Results.Problem(statusCode: StatusCodes.Status409Conflict, title: "Email is already registered.");
 
-        var user = new User { Email = email };
+        var user = new User
+        {
+            Email = email,
+            Profile = new FreelancerProfile { FullName = fullName!, Country = country }
+        };
         user.PasswordHash = hasher.HashPassword(user, request.Password!);
 
         db.Users.Add(user);
-        await db.SaveChangesAsync();
+        try
+        {
+            await db.SaveChangesAsync();
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 })
+        {
+            return Results.Problem(statusCode: StatusCodes.Status409Conflict, title: "Email is already registered.");
+        }
+        
+        var completion = ProfileCompletion.Calculate(user.Profile, 0, 0, 0);
 
-        return Results.Ok(new { user.Id, user.Email });
+        return Results.Ok(new
+        {
+            user.Id,
+            user.Email,
+            FullName = user.Profile.FullName,
+            user.IsEmailVerified,
+            IsProfileCompleted = completion.IsCompleted,
+            ProfileCompletionPercentage = completion.Percentage
+        });
     }
+
 
     private static async Task<IResult> Login(
         LoginRequest request,
