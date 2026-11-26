@@ -5,6 +5,7 @@ using FreelanceRadar.Data;
 using FreelanceRadar.Dtos;
 using FreelanceRadar.Helpers;
 using FreelanceRadar.Models;
+using FreelanceRadar.Services;
 
 namespace FreelanceRadar.Endpoints;
 
@@ -255,6 +256,8 @@ public static partial class ProfileEndpoints
             .Select(p => new PortfolioResponse(p.Id, p.Title, p.Description, p.ProjectUrl, p.ImageUrl, p.CompletedAt))
             .ToListAsync();
 
+        var c = ProfileCompletion.Calculate(profile, skills.Count, experiences.Count, portfolios.Count);
+
         return new ProfileResponse(
             profile.Id,
             profile.FullName,
@@ -272,6 +275,10 @@ public static partial class ProfileEndpoints
             experiences,
             portfolios,
             profile.CreatedAt,
-            profile.UpdatedAt);
+            profile.UpdatedAt,
+            c.Percentage,
+            c.IsCompleted,
+            new ProfileSectionsResponse(c.Sections.PersonalInfo, c.Sections.SkillsOrCv,
+                c.Sections.Experience, c.Sections.Portfolio, c.Sections.WorkPreferences));
     }
 }

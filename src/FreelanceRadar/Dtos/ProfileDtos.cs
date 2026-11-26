@@ -36,6 +36,8 @@ public record CatalogGroup(CategoryResponse Category, List<SkillSummary> Skills)
 
 public record ProfileSkillResponse(int SkillId, string Name, string? Level, decimal? YearsOfExperience);
 
+public record ProfileSectionsResponse(bool PersonalInfo, bool SkillsOrCv, bool Experience, bool Portfolio, bool WorkPreferences);
+
 public record ExperienceResponse(int Id, string Title, string? Company, DateOnly StartDate, DateOnly? EndDate, string? Description);
 
 public record PortfolioResponse(int Id, string Title, string? Description, string? ProjectUrl, string? ImageUrl, DateOnly? CompletedAt);
@@ -57,4 +59,8 @@ public record ProfileResponse(
     List<ExperienceResponse> Experiences,
     List<PortfolioResponse> Portfolios,
     DateTime CreatedAt,
-    DateTime UpdatedAt);
+    DateTime UpdatedAt,
+    int ProfileCompletionPercentage,
+    bool IsProfileCompleted,
+    ProfileSectionsResponse CompletionSections
+);
