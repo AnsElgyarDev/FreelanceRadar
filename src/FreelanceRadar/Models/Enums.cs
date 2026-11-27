@@ -13,3 +13,5 @@ public enum WorkType { Any, Remote, Onsite, Hybrid }
 public enum LanguageProficiency { Basic, Conversational, Fluent, Native }
 
 public enum CvAnalysisStatus { Pending, Processing, Completed, Failed, Confirmed, Discarded }
+
+public enum AccountStatus { Active, Suspended, Deleted }

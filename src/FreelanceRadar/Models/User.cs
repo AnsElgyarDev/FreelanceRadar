@@ -7,7 +7,7 @@ public class User : IAuditable
     public string PasswordHash { get; set; } = string.Empty;
     public string Role { get; set; } = "User";
     public bool IsEmailVerified { get; set; } = false;
-    public bool IsActive { get; set; } = true;
+    public AccountStatus AccountStatus { get; set; } = AccountStatus.Active;
     public string? ProfilePhotoUrl { get; set; }
     public DateTime? LastLoginAt { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
