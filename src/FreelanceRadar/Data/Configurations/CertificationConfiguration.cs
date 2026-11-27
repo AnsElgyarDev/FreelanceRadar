@@ -10,7 +10,7 @@ public class CertificationConfiguration : IEntityTypeConfiguration<Certification
     {
         builder.HasKey(c => c.Id);
 
-        builder.Property(c => c.Name).IsRequired().HasMaxLength(200);
+        builder.Property(c => c.CertificateName).IsRequired().HasMaxLength(200);
         builder.Property(c => c.IssuingOrganization).HasMaxLength(200);
         builder.Property(c => c.CredentialId).HasMaxLength(100);
         builder.Property(c => c.CredentialUrl).HasMaxLength(500);
