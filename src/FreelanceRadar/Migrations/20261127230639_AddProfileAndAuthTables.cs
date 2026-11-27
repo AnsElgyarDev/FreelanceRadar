@@ -13,6 +13,18 @@ namespace FreelanceRadar.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropColumn(
+                name: "IsActive",
+                table: "Users");
+
+            migrationBuilder.AddColumn<string>(
+                name: "AccountStatus",
+                table: "Users",
+                type: "nvarchar(20)",
+                maxLength: 20,
+                nullable: false,
+                defaultValue: "");
+
             migrationBuilder.AddColumn<string>(
                 name: "ProfilePhotoUrl",
                 table: "Users",
@@ -104,12 +116,14 @@ namespace FreelanceRadar.Migrations
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    Name = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                    CertificateName = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
                     IssuingOrganization = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
                     IssueDate = table.Column<DateOnly>(type: "date", nullable: true),
                     ExpiryDate = table.Column<DateOnly>(type: "date", nullable: true),
                     CredentialId = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
-                    CredentialUrl = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true)
+                    CredentialUrl = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -159,13 +173,15 @@ namespace FreelanceRadar.Migrations
                     Degree = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
                     FieldOfStudy = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: true),
                     StartDate = table.Column<DateOnly>(type: "date", nullable: true),
-                    EndDate = table.Column<DateOnly>(type: "date", nullable: true),
-                    Description = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true)
+                    GraduationDate = table.Column<DateOnly>(type: "date", nullable: true),
+                    Description = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Educations", x => x.Id);
-                    table.CheckConstraint("CK_Educations_DateRange", "[StartDate] IS NULL OR [EndDate] IS NULL OR [EndDate] >= [StartDate]");
+                    table.CheckConstraint("CK_Educations_DateRange", "[StartDate] IS NULL OR [GraduationDate] IS NULL OR [GraduationDate] >= [StartDate]");
                     table.ForeignKey(
                         name: "FK_Educations_Users_UserId",
                         column: x => x.UserId,
@@ -241,8 +257,8 @@ namespace FreelanceRadar.Migrations
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    LanguageName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    Proficiency = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false)
+                    Language = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    ProficiencyLevel = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false)
                 },
                 constraints: table =>
                 {
@@ -287,7 +303,8 @@ namespace FreelanceRadar.Migrations
                 {
                     UserId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     ProfessionalTrackId = table.Column<int>(type: "int", nullable: false),
-                    Level = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false)
+                    Level = table.Column<string>(type: "nvarchar(20)", maxLength: 20, nullable: false),
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -379,9 +396,9 @@ namespace FreelanceRadar.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_UserLanguages_UserId_LanguageName",
+                name: "IX_UserLanguages_UserId_Language",
                 table: "UserLanguages",
-                columns: new[] { "UserId", "LanguageName" },
+                columns: new[] { "UserId", "Language" },
                 unique: true);
 
             migrationBuilder.CreateIndex(
@@ -419,6 +436,10 @@ namespace FreelanceRadar.Migrations
 
             migrationBuilder.DropTable(
                 name: "ProfessionalTracks");
+
+            migrationBuilder.DropColumn(
+                name: "AccountStatus",
+                table: "Users");
 
             migrationBuilder.DropColumn(
                 name: "ProfilePhotoUrl",
@@ -467,6 +488,13 @@ namespace FreelanceRadar.Migrations
             migrationBuilder.DropColumn(
                 name: "TimeZone",
                 table: "FreelancerProfiles");
+
+            migrationBuilder.AddColumn<bool>(
+                name: "IsActive",
+                table: "Users",
+                type: "bit",
+                nullable: false,
+                defaultValue: false);
         }
     }
 }

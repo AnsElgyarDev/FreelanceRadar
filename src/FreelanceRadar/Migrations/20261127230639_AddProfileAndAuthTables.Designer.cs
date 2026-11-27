@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace FreelanceRadar.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261127194820_AddProfileAndAuthTables")]
+    [Migration("20261127230639_AddProfileAndAuthTables")]
     partial class AddProfileAndAuthTables
     {
         /// <inheritdoc />
@@ -118,6 +118,14 @@ namespace FreelanceRadar.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("CertificateName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("CredentialId")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
@@ -136,10 +144,8 @@ namespace FreelanceRadar.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uniqueidentifier");
@@ -247,6 +253,9 @@ namespace FreelanceRadar.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Degree")
                         .IsRequired()
                         .HasMaxLength(150)
@@ -256,12 +265,12 @@ namespace FreelanceRadar.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
 
-                    b.Property<DateOnly?>("EndDate")
-                        .HasColumnType("date");
-
                     b.Property<string>("FieldOfStudy")
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
+
+                    b.Property<DateOnly?>("GraduationDate")
+                        .HasColumnType("date");
 
                     b.Property<string>("Institution")
                         .IsRequired()
@@ -270,6 +279,9 @@ namespace FreelanceRadar.Migrations
 
                     b.Property<DateOnly?>("StartDate")
                         .HasColumnType("date");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uniqueidentifier");
@@ -280,7 +292,7 @@ namespace FreelanceRadar.Migrations
 
                     b.ToTable("Educations", t =>
                         {
-                            t.HasCheckConstraint("CK_Educations_DateRange", "[StartDate] IS NULL OR [EndDate] IS NULL OR [EndDate] >= [StartDate]");
+                            t.HasCheckConstraint("CK_Educations_DateRange", "[StartDate] IS NULL OR [GraduationDate] IS NULL OR [GraduationDate] >= [StartDate]");
                         });
                 });
 
@@ -1279,6 +1291,11 @@ namespace FreelanceRadar.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("AccountStatus")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
@@ -1286,9 +1303,6 @@ namespace FreelanceRadar.Migrations
                         .IsRequired()
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("bit");
 
                     b.Property<bool>("IsEmailVerified")
                         .HasColumnType("bit");
@@ -1343,12 +1357,12 @@ namespace FreelanceRadar.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("LanguageName")
+                    b.Property<string>("Language")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<string>("Proficiency")
+                    b.Property<string>("ProficiencyLevel")
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
@@ -1358,7 +1372,7 @@ namespace FreelanceRadar.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId", "LanguageName")
+                    b.HasIndex("UserId", "Language")
                         .IsUnique();
 
                     b.ToTable("UserLanguages");
@@ -1371,6 +1385,9 @@ namespace FreelanceRadar.Migrations
 
                     b.Property<int>("ProfessionalTrackId")
                         .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Level")
                         .IsRequired()

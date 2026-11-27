@@ -10,5 +10,5 @@ public static class CurrentUserExtensions
         => Guid.TryParse(principal.FindFirst(ClaimTypes.NameIdentifier)?.Value, out userId);
 
     public static Task<bool> IsActiveUserAsync(this AppDbContext db, Guid userId)
-        => db.Users.AnyAsync(u => u.Id == userId && u.IsActive);
+        => db.Users.AnyAsync(u => u.Id == userId && u.AccountStatus == Models.AccountStatus.Active);
 }

@@ -54,7 +54,7 @@ public static class AuthEndpoints
             if (localPart.Length > 0 && request.Password.Contains(localPart, StringComparison.OrdinalIgnoreCase))
                 v.Add("password", "Password must not contain your email.");
         }
-
+        
         if (v.HasErrors) return v.ToResult();
 
         var email = emailInput!.ToLowerInvariant();
@@ -103,11 +103,18 @@ public static class AuthEndpoints
         var user = await db.Users.FirstOrDefaultAsync(u => u.Email == email);
 
         if (user is null ||
+            user.AccountStatus == AccountStatus.Deleted ||
             hasher.VerifyHashedPassword(user, user.PasswordHash, request.Password ?? string.Empty)
                 == PasswordVerificationResult.Failed)
         {
             return Results.Problem(statusCode: StatusCodes.Status401Unauthorized, title: "Invalid email or password.");
         }
+
+        if (user.AccountStatus != AccountStatus.Active)
+            return Results.Problem(statusCode: StatusCodes.Status403Forbidden, title: "Account is not active.");
+
+        user.LastLoginAt = DateTime.UtcNow;
+        await db.SaveChangesAsync();
 
         var (token, expiresAt) = tokens.CreateToken(user);
         return Results.Ok(new { token, expiresAt });
