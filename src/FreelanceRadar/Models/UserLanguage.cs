@@ -7,6 +7,6 @@ public class UserLanguage
     public Guid UserId { get; set; }
     public User User { get; set; } = null!;
 
-    public string LanguageName { get; set; } = string.Empty;
-    public LanguageProficiency Proficiency { get; set; }
+    public string Language { get; set; } = string.Empty;
+    public LanguageProficiency ProficiencyLevel { get; set; }
 }

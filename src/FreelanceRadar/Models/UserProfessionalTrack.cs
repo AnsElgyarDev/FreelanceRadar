@@ -9,4 +9,5 @@ public class UserProfessionalTrack
     public ProfessionalTrack ProfessionalTrack { get; set; } = null!;
 
     public ExperienceLevel Level { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
