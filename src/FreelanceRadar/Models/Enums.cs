@@ -5,3 +5,11 @@ public enum ExperienceLevel { Junior, Mid, Senior, Expert }
 public enum SkillLevel { Beginner, Intermediate, Advanced, Expert }
 
 public enum PreferredBudgetType { Any, Fixed, Hourly }
+
+public enum Availability { FullTime, PartTime, Weekends, NotAvailable }
+
+public enum WorkType { Any, Remote, Onsite, Hybrid }
+
+public enum LanguageProficiency { Basic, Conversational, Fluent, Native }
+
+public enum CvAnalysisStatus { Pending, Processing, Completed, Failed, Confirmed, Discarded }
