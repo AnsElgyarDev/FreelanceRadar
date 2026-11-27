@@ -9,7 +9,7 @@ public static class UserEndpoints
 {
     public static IEndpointRouteBuilder MapUserEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/users").WithTags("Users");
+        var group = app.MapGroup("api/users").WithTags("Users");
 
         group.MapGet("/me", async (ClaimsPrincipal principal, AppDbContext db) =>
         {

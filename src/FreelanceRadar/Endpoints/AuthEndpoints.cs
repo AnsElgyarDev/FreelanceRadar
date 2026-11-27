@@ -16,7 +16,7 @@ public static class AuthEndpoints
 {
     public static IEndpointRouteBuilder MapAuthEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/auth").WithTags("Auth");
+        var group = app.MapGroup("api/auth").WithTags("Auth");
 
         group.MapPost("/register", Register);
         group.MapPost("/login", Login);
