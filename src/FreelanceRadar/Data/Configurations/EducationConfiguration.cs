@@ -23,6 +23,6 @@ public class EducationConfiguration : IEntityTypeConfiguration<Education>
         builder.HasIndex(e => e.UserId);
 
         builder.ToTable(t => t.HasCheckConstraint("CK_Educations_DateRange",
-            "[StartDate] IS NULL OR [EndDate] IS NULL OR [EndDate] >= [StartDate]"));
+            "[StartDate] IS NULL OR [GraduationDate] IS NULL OR [GraduationDate] >= [StartDate]"));
     }
 }

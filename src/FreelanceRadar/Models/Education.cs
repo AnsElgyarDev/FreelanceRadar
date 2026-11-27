@@ -1,6 +1,6 @@
 namespace FreelanceRadar.Models;
 
-public class Education
+public class Education : IAuditable
 {
     public int Id { get; set; }
 
@@ -11,6 +11,9 @@ public class Education
     public string Degree { get; set; } = string.Empty;
     public string? FieldOfStudy { get; set; }
     public DateOnly? StartDate { get; set; }
-    public DateOnly? EndDate { get; set; }
+    public DateOnly? GraduationDate { get; set; }
     public string? Description { get; set; }
+
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 }
