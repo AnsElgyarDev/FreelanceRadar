@@ -80,7 +80,7 @@ public static class AuthEndpoints
             return Results.Problem(statusCode: StatusCodes.Status409Conflict, title: "Email is already registered.");
         }
 
-        var completion = ProfileCompletion.Calculate(user.Profile, 0, 0, 0);
+        var completion = ProfileCompletion.Calculate(user.Profile, 0, 0, 0, 0, 0);
 
         return Results.Ok(new
         {

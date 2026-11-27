@@ -256,8 +256,11 @@ public static partial class ProfileEndpoints
             .Select(p => new PortfolioResponse(p.Id, p.Title, p.Description, p.ProjectUrl, p.ImageUrl, p.CompletedAt))
             .ToListAsync();
 
-        var c = ProfileCompletion.Calculate(profile, skills.Count, experiences.Count, portfolios.Count);
+        var educationCount = await db.Educations.AsNoTracking().CountAsync(x => x.UserId == userId);
+        var certificationCount = await db.Certifications.AsNoTracking().CountAsync(x => x.UserId == userId);
 
+        var c = ProfileCompletion.Calculate(profile, skills.Count, experiences.Count, portfolios.Count, educationCount, certificationCount);
+        
         return new ProfileResponse(
             profile.Id,
             profile.FullName,
