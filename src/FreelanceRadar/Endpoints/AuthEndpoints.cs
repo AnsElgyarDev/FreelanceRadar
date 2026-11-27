@@ -38,10 +38,9 @@ public static class AuthEndpoints
 
         var emailInput = request.Email?.Trim();
         if (string.IsNullOrWhiteSpace(emailInput)
-            || emailInput.Length > 256
-            || !Regex.IsMatch(emailInput, @"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$")
-            || emailInput.Length > 254      
-            || emailInput.IndexOf('@') > 64)
+            || emailInput.Length > 254
+            || emailInput.IndexOf('@') > 64
+            || !Regex.IsMatch(emailInput, @"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$"))
             v.Add("email", "A valid email is required.");
 
         if (string.IsNullOrEmpty(request.Password)
@@ -49,18 +48,26 @@ public static class AuthEndpoints
             || !Regex.IsMatch(request.Password, @"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\w\s]).{8,}$"))
             v.Add("password", "Password must be 8-128 characters with uppercase, lowercase, a number, and a special character.");
 
+        if (!string.IsNullOrEmpty(request.Password) && !string.IsNullOrWhiteSpace(emailInput))
+        {
+            var localPart = emailInput.Split('@')[0];
+            if (localPart.Length > 0 && request.Password.Contains(localPart, StringComparison.OrdinalIgnoreCase))
+                v.Add("password", "Password must not contain your email.");
+        }
+
         if (v.HasErrors) return v.ToResult();
 
         var email = emailInput!.ToLowerInvariant();
 
         if (await db.Users.AnyAsync(u => u.Email == email))
             return Results.Problem(statusCode: StatusCodes.Status409Conflict, title: "Email is already registered.");
-                    
+
         var user = new User
         {
             Email = email,
             Profile = new FreelancerProfile { FullName = fullName!, Country = country }
         };
+
         user.PasswordHash = hasher.HashPassword(user, request.Password!);
 
         db.Users.Add(user);
@@ -72,7 +79,7 @@ public static class AuthEndpoints
         {
             return Results.Problem(statusCode: StatusCodes.Status409Conflict, title: "Email is already registered.");
         }
-        
+
         var completion = ProfileCompletion.Calculate(user.Profile, 0, 0, 0);
 
         return Results.Ok(new
@@ -85,7 +92,6 @@ public static class AuthEndpoints
             ProfileCompletionPercentage = completion.Percentage
         });
     }
-
 
     private static async Task<IResult> Login(
         LoginRequest request,
