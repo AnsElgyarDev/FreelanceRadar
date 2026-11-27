@@ -15,10 +15,14 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
 builder.Services.AddMemoryCache();
+builder.Services.AddCors(o => o.AddPolicy("Frontend", p => p
+    .WithOrigins("http://localhost:3000")
+    .AllowAnyHeader()
+    .AllowAnyMethod()));
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
-builder.Services.AddAppPolicies(); // registers authorization + policies
-builder.Services.AddJwtAuth();     // JWT bearer authentication + validated Jwt settings
+builder.Services.AddAppPolicies();
+builder.Services.AddJwtAuth();
 
 builder.Services.AddOptions<EncryptionSettings>()
     .Bind(builder.Configuration.GetSection(EncryptionSettings.SectionName))
@@ -32,10 +36,11 @@ builder.Services.AddScoped<ITokenService, TokenService>();
 
 var app = builder.Build();
 
-// Logging first (so it sees the final status), then error handling and HTTPS
 app.UseMiddleware<RequestLogMiddleware>();
 app.UseExceptionHandler();
 app.UseHttpsRedirection();
+
+app.UseCors("Frontend");
 
 app.UseAuthentication();
 app.UseAuthorization();
@@ -45,7 +50,7 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
     app.MapScalarApiReference();
     app.MapGet("/", () => Results.Redirect("/scalar/v1")).ExcludeFromDescription();
-    
+
     // Swagger For Kharashy 
     // app.UseSwaggerUI(options =>
     // {
