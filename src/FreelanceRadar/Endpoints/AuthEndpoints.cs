@@ -21,13 +21,16 @@ public static class AuthEndpoints
         group.MapPost("/register", Register);
         group.MapPost("/login", Login);
 
+        AuthTokenEndpoints.Map(group);
         return app;
     }
 
     private static async Task<IResult> Register(
         RegisterRequest request,
         AppDbContext db,
-        IPasswordHasher<User> hasher)
+        IPasswordHasher<User> hasher,
+        IEmailSender emailSender,
+        IConfiguration config)
     {
         var v = new FieldErrors();
 
@@ -80,6 +83,7 @@ public static class AuthEndpoints
             return Results.Problem(statusCode: StatusCodes.Status409Conflict, title: "Email is already registered.");
         }
 
+        await AuthTokenEndpoints.SendVerificationAsync(db, emailSender, config, user);  
         var completion = ProfileCompletion.Calculate(user.Profile, 0, 0, 0, 0, 0);
 
         return Results.Ok(new
@@ -97,7 +101,8 @@ public static class AuthEndpoints
         LoginRequest request,
         AppDbContext db,
         IPasswordHasher<User> hasher,
-        ITokenService tokens)
+        ITokenService tokens,
+        HttpContext http)
     {
         var email = (request.Email ?? string.Empty).Trim().ToLowerInvariant();
         var user = await db.Users.FirstOrDefaultAsync(u => u.Email == email);
@@ -117,6 +122,9 @@ public static class AuthEndpoints
         await db.SaveChangesAsync();
 
         var (token, expiresAt) = tokens.CreateToken(user);
-        return Results.Ok(new { token, expiresAt });
+        var (refreshToken, refreshExpiresAt) = await AuthTokenEndpoints.CreateRefreshTokenAsync(
+            db, user.Id, http.Connection.RemoteIpAddress?.ToString());
+    
+        return Results.Ok(new { token, expiresAt, refreshToken, refreshTokenExpiresAt = refreshExpiresAt });
     }
 }

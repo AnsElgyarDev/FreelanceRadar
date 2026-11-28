@@ -20,6 +20,7 @@ builder.Services.AddCors(o => o.AddPolicy("Frontend", p => p
     .AllowAnyHeader()
     .AllowAnyMethod()));
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddSingleton<IEmailSender, LoggingEmailSender>();
 
 builder.Services.AddAppPolicies();
 builder.Services.AddJwtAuth();
