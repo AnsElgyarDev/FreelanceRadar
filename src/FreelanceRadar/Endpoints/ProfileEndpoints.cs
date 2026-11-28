@@ -85,7 +85,7 @@ public static partial class ProfileEndpoints
         v.Years("yearsOfExperience", request.YearsOfExperience);
         var level = v.EnumValue<ExperienceLevel>("experienceLevel", request.ExperienceLevel);
         var availability = v.EnumValue<Availability>("availability", request.Availability);
-        var workType = v.EnumValue<PreferredWorkType>("preferredWorkType", request.PreferredWorkType);
+        var workType = v.EnumValue<WorkType>("preferredWorkType", request.PreferredWorkType);
         var budgetType = v.EnumValue<PreferredBudgetType>("preferredBudgetType", request.PreferredBudgetType)
                          ?? PreferredBudgetType.Any;
 
@@ -299,17 +299,19 @@ public static partial class ProfileEndpoints
             .Select(l => new LanguageResponse(l.Id, l.Language, l.ProficiencyLevel.ToString()))
             .ToList();
 
-        var trackRows = await db.UserTracks.AsNoTracking()
+        var trackRows = await db.UserProfessionalTracks.AsNoTracking()
             .Where(t => t.UserId == userId)
-            .OrderBy(t => t.Track.Name)
-            .Select(t => new { t.TrackId, t.Track.Name, t.Track.Slug, t.Level })
+            .OrderBy(t => t.ProfessionalTrack.Name)
+            .Select(t => new { t.ProfessionalTrackId, t.ProfessionalTrack.Name, t.ProfessionalTrack.Slug, t.Level })
             .ToListAsync();
         var tracks = trackRows
-            .Select(t => new UserTrackResponse(t.TrackId, t.Name, t.Slug, t.Level.ToString()))
+            .Select(t => new UserTrackResponse(t.ProfessionalTrackId, t.Name, t.Slug, t.Level.ToString()))
             .ToList();
 
         var c2 = ProfileCompletion.Calculate(profile, skills.Count, experiences.Count, portfolios.Count, educations.Count, certifications.Count);
 
+        var photoUrl = await db.Users.AsNoTracking().Where(u => u.Id == userId).Select(u => u.ProfilePhotoUrl).FirstOrDefaultAsync();
+        
         return new ProfileResponse(
             profile.Id,
             profile.FullName,
@@ -323,7 +325,7 @@ public static partial class ProfileEndpoints
             profile.LinkedInUrl,
             profile.GitHubUrl,
             profile.PortfolioWebsiteUrl,
-            profile.ProfilePhotoUrl,
+            photoUrl,
             profile.YearsOfExperience,
             profile.ExperienceLevel?.ToString(),
             profile.Availability?.ToString(),
