@@ -65,6 +65,9 @@ api.MapCatalogEndpoints();
 api.MapProfileEndpoints();
 api.MapExperienceEndpoints();
 api.MapPortfolioEndpoints();
+app.MapEducationEndpoints();
+app.MapCertificationEndpoints();
+app.MapLanguageEndpoints();
 
 app.MapGet("/health", () => Results.Ok(new { status = "healthy" }));
 app.MapAuthEndpoints();
