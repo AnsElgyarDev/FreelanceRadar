@@ -7,22 +7,31 @@ public record UpsertProfileRequest(
     string? Headline,
     string? Bio,
     string? Country,
+    string? City,
+    string? TimeZone,
+    string? PhoneNumber,
+    string? AdditionalEmail,
+    string? LinkedInUrl,
+    string? GitHubUrl,
+    string? PortfolioWebsiteUrl,
     decimal? YearsOfExperience,
-    string? ExperienceLevel,        // Junior | Mid | Senior | Expert
+    string? ExperienceLevel,
+    string? Availability,
+    string? PreferredWorkType,
     decimal? PreferredBudgetMin,
     decimal? PreferredBudgetMax,
-    string? PreferredCurrency,      // ISO 4217,  USD
-    string? PreferredBudgetType);   // Any | Fixed | Hourly (default Any)
+    string? PreferredCurrency,
+    string? PreferredBudgetType);
 
 public record SetCategoriesRequest(List<int>? CategoryIds);
 
-public record SkillInput(int SkillId, string? Level, decimal? YearsOfExperience);   // Level: Beginner | Intermediate | Advanced | Expert
+public record SkillInput(int SkillId, string? Level, decimal? YearsOfExperience);
 
 public record SetSkillsRequest(List<SkillInput>? Skills);
 
 public record ExperienceRequest(string? Title, string? Company, DateOnly? StartDate, DateOnly? EndDate, string? Description);
 
-public record PortfolioRequest(string? Title, string? Description, string? ProjectUrl, string? ImageUrl, DateOnly? CompletedAt);
+public record PortfolioRequest(string? Title, string? Description, string? Role, string? Technologies, string? ProjectUrl, string? ImageUrl, DateOnly? CompletedAt);
 
 // ===================== Responses =====================
 
@@ -36,11 +45,11 @@ public record CatalogGroup(CategoryResponse Category, List<SkillSummary> Skills)
 
 public record ProfileSkillResponse(int SkillId, string Name, string? Level, decimal? YearsOfExperience);
 
-public record ProfileSectionsResponse(bool PersonalInfo, bool SkillsOrCv, bool Experience, bool Portfolio, bool WorkPreferences);
+public record ProfileSectionsResponse(bool PersonalInfo, bool SkillsOrCv, bool Experience, bool Portfolio, bool WorkPreferences, bool EducationOrCertifications);
 
 public record ExperienceResponse(int Id, string Title, string? Company, DateOnly StartDate, DateOnly? EndDate, string? Description);
 
-public record PortfolioResponse(int Id, string Title, string? Description, string? ProjectUrl, string? ImageUrl, DateOnly? CompletedAt);
+public record PortfolioResponse(int Id, string Title, string? Description, string? Role, string? Technologies, string? ProjectUrl, string? ImageUrl, DateOnly? CompletedAt);
 
 public record ProfileResponse(
     int Id,
@@ -48,8 +57,18 @@ public record ProfileResponse(
     string? Headline,
     string? Bio,
     string? Country,
+    string? City,
+    string? TimeZone,
+    string? PhoneNumber,
+    string? AdditionalEmail,
+    string? LinkedInUrl,
+    string? GitHubUrl,
+    string? PortfolioWebsiteUrl,
+    string? ProfilePhotoUrl,
     decimal? YearsOfExperience,
     string? ExperienceLevel,
+    string? Availability,
+    string? PreferredWorkType,
     decimal? PreferredBudgetMin,
     decimal? PreferredBudgetMax,
     string? PreferredCurrency,
@@ -58,6 +77,10 @@ public record ProfileResponse(
     List<ProfileSkillResponse> Skills,
     List<ExperienceResponse> Experiences,
     List<PortfolioResponse> Portfolios,
+    List<EducationResponse> Educations,
+    List<CertificationResponse> Certifications,
+    List<LanguageResponse> Languages,
+    List<UserTrackResponse> Tracks,
     DateTime CreatedAt,
     DateTime UpdatedAt,
     int ProfileCompletionPercentage,
