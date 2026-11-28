@@ -23,7 +23,7 @@ public static class CvEndpoints
         group.MapGet("/", Get);
         group.MapGet("/file", Download);
         group.MapDelete("/", Delete);
-
+        CvAnalysisEndpoints.Map(group);
         return app;
     }
 
