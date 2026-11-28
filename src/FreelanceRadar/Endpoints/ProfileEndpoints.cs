@@ -1,3 +1,4 @@
+using System.Net.Mail;
 using System.Security.Claims;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
@@ -9,7 +10,6 @@ using FreelanceRadar.Services;
 
 namespace FreelanceRadar.Endpoints;
 
-// "me" endpoints: every one works on the CURRENT user (taken from the token).
 public static partial class ProfileEndpoints
 {
     [GeneratedRegex("^[A-Z]{3}$")]
@@ -25,13 +25,11 @@ public static partial class ProfileEndpoints
             .Produces<ProfileResponse>()
             .ProducesProblem(StatusCodes.Status404NotFound);
 
-        // Create-or-update (upsert) of the basic profile fields. 201 the first time, 200 afterwards.
         group.MapPut("/", UpsertProfile)
             .Produces<ProfileResponse>(StatusCodes.Status201Created)
             .Produces<ProfileResponse>()
             .ProducesValidationProblem();
 
-        // Replace-the-whole-set endpoints: send the final list, the server adds/removes the difference.
         group.MapPut("/categories", SetCategories)
             .Produces<List<CategoryResponse>>()
             .ProducesValidationProblem();
@@ -43,7 +41,6 @@ public static partial class ProfileEndpoints
         return app;
     }
 
-    // ---------------------------------------------------------------- GET profile
     private static async Task<IResult> GetProfile(ClaimsPrincipal principal, AppDbContext db)
     {
         if (!principal.TryGetUserId(out var userId)) return Results.Unauthorized();
@@ -60,7 +57,15 @@ public static partial class ProfileEndpoints
         return Results.Ok(await BuildProfileAsync(db, userId, profile));
     }
 
-    // ---------------------------------------------------------------- PUT profile (upsert)
+    private static string? OptionalEmail(FieldErrors v, string field, string? value)
+    {
+        var text = v.Text(field, value, false, 200);
+        if (text is null) return null;
+        if (!MailAddress.TryCreate(text, out var mail) || mail.Address != text)
+            v.Add(field, $"{field} must be a valid email address.");
+        return text;
+    }
+
     private static async Task<IResult> UpsertProfile(UpsertProfileRequest request, ClaimsPrincipal principal, AppDbContext db)
     {
         if (!principal.TryGetUserId(out var userId)) return Results.Unauthorized();
@@ -70,8 +75,17 @@ public static partial class ProfileEndpoints
         var headline = v.Text("headline", request.Headline, false, 150);
         var bio = v.Text("bio", request.Bio, false, 2000);
         var country = v.Text("country", request.Country, false, 100);
+        var city = v.Text("city", request.City, false, 100);
+        var timeZone = v.Text("timeZone", request.TimeZone, false, 100);
+        var phone = v.Text("phoneNumber", request.PhoneNumber, false, 30);
+        var additionalEmail = OptionalEmail(v, "additionalEmail", request.AdditionalEmail);
+        var linkedIn = v.Url("linkedInUrl", request.LinkedInUrl);
+        var gitHub = v.Url("gitHubUrl", request.GitHubUrl);
+        var website = v.Url("portfolioWebsiteUrl", request.PortfolioWebsiteUrl);
         v.Years("yearsOfExperience", request.YearsOfExperience);
         var level = v.EnumValue<ExperienceLevel>("experienceLevel", request.ExperienceLevel);
+        var availability = v.EnumValue<Availability>("availability", request.Availability);
+        var workType = v.EnumValue<PreferredWorkType>("preferredWorkType", request.PreferredWorkType);
         var budgetType = v.EnumValue<PreferredBudgetType>("preferredBudgetType", request.PreferredBudgetType)
                          ?? PreferredBudgetType.Any;
 
@@ -105,8 +119,17 @@ public static partial class ProfileEndpoints
         profile.Headline = headline;
         profile.Bio = bio;
         profile.Country = country;
+        profile.City = city;
+        profile.TimeZone = timeZone;
+        profile.PhoneNumber = phone;
+        profile.AdditionalEmail = additionalEmail;
+        profile.LinkedInUrl = linkedIn;
+        profile.GitHubUrl = gitHub;
+        profile.PortfolioWebsiteUrl = website;
         profile.YearsOfExperience = (decimal?)request.YearsOfExperience;
         profile.ExperienceLevel = level;
+        profile.Availability = availability;
+        profile.PreferredWorkType = workType;
         profile.PreferredBudgetMin = request.PreferredBudgetMin;
         profile.PreferredBudgetMax = request.PreferredBudgetMax;
         profile.PreferredCurrency = currency;
@@ -125,7 +148,6 @@ public static partial class ProfileEndpoints
         return isNew ? Results.Created("/api/profile/me", response) : Results.Ok(response);
     }
 
-    // ---------------------------------------------------------------- PUT categories (replace set)
     private static async Task<IResult> SetCategories(SetCategoriesRequest request, ClaimsPrincipal principal, AppDbContext db)
     {
         if (!principal.TryGetUserId(out var userId)) return Results.Unauthorized();
@@ -154,7 +176,6 @@ public static partial class ProfileEndpoints
         return Results.Ok(await LoadCategoriesAsync(db, userId));
     }
 
-    // ---------------------------------------------------------------- PUT skills (replace set)
     private static async Task<IResult> SetSkills(SetSkillsRequest request, ClaimsPrincipal principal, AppDbContext db)
     {
         if (!principal.TryGetUserId(out var userId)) return Results.Unauthorized();
@@ -217,7 +238,6 @@ public static partial class ProfileEndpoints
         return Results.Ok(await LoadSkillsAsync(db, userId));
     }
 
-    // ---------------------------------------------------------------- shared loaders
     internal static async Task<List<CategoryResponse>> LoadCategoriesAsync(AppDbContext db, Guid userId) =>
         await db.UserCategories.AsNoTracking()
             .Where(uc => uc.UserId == userId)
@@ -253,22 +273,61 @@ public static partial class ProfileEndpoints
             .Where(p => p.UserId == userId)
             .OrderByDescending(p => p.CompletedAt)
             .ThenByDescending(p => p.Id)
-            .Select(p => new PortfolioResponse(p.Id, p.Title, p.Description, p.ProjectUrl, p.ImageUrl, p.CompletedAt))
+            .Select(p => new PortfolioResponse(p.Id, p.Title, p.Description, p.Role, p.Technologies, p.ProjectUrl, p.ImageUrl, p.CompletedAt))
             .ToListAsync();
 
-        var educationCount = await db.Educations.AsNoTracking().CountAsync(x => x.UserId == userId);
-        var certificationCount = await db.Certifications.AsNoTracking().CountAsync(x => x.UserId == userId);
+        var educations = await db.Educations.AsNoTracking()
+            .Where(e => e.UserId == userId)
+            .OrderByDescending(e => e.GraduationDate)
+            .ThenByDescending(e => e.Id)
+            .Select(e => new EducationResponse(e.Id, e.Institution, e.Degree, e.FieldOfStudy, e.StartDate, e.GraduationDate, e.Description))
+            .ToListAsync();
 
-        var c = ProfileCompletion.Calculate(profile, skills.Count, experiences.Count, portfolios.Count, educationCount, certificationCount);
-        
+        var certifications = await db.Certifications.AsNoTracking()
+            .Where(c => c.UserId == userId)
+            .OrderByDescending(c => c.IssueDate)
+            .ThenByDescending(c => c.Id)
+            .Select(c => new CertificationResponse(c.Id, c.CertificateName, c.IssuingOrganization, c.IssueDate, c.ExpiryDate, c.CredentialId, c.CredentialUrl))
+            .ToListAsync();
+
+        var languageRows = await db.UserLanguages.AsNoTracking()
+            .Where(l => l.UserId == userId)
+            .OrderBy(l => l.Id)
+            .Select(l => new { l.Id, l.Language, l.ProficiencyLevel })
+            .ToListAsync();
+        var languages = languageRows
+            .Select(l => new LanguageResponse(l.Id, l.Language, l.ProficiencyLevel.ToString()))
+            .ToList();
+
+        var trackRows = await db.UserTracks.AsNoTracking()
+            .Where(t => t.UserId == userId)
+            .OrderBy(t => t.Track.Name)
+            .Select(t => new { t.TrackId, t.Track.Name, t.Track.Slug, t.Level })
+            .ToListAsync();
+        var tracks = trackRows
+            .Select(t => new UserTrackResponse(t.TrackId, t.Name, t.Slug, t.Level.ToString()))
+            .ToList();
+
+        var c2 = ProfileCompletion.Calculate(profile, skills.Count, experiences.Count, portfolios.Count, educations.Count, certifications.Count);
+
         return new ProfileResponse(
             profile.Id,
             profile.FullName,
             profile.Headline,
             profile.Bio,
             profile.Country,
+            profile.City,
+            profile.TimeZone,
+            profile.PhoneNumber,
+            profile.AdditionalEmail,
+            profile.LinkedInUrl,
+            profile.GitHubUrl,
+            profile.PortfolioWebsiteUrl,
+            profile.ProfilePhotoUrl,
             profile.YearsOfExperience,
             profile.ExperienceLevel?.ToString(),
+            profile.Availability?.ToString(),
+            profile.PreferredWorkType?.ToString(),
             profile.PreferredBudgetMin,
             profile.PreferredBudgetMax,
             profile.PreferredCurrency,
@@ -277,11 +336,16 @@ public static partial class ProfileEndpoints
             skills,
             experiences,
             portfolios,
+            educations,
+            certifications,
+            languages,
+            tracks,
             profile.CreatedAt,
             profile.UpdatedAt,
-            c.Percentage,
-            c.IsCompleted,
-            new ProfileSectionsResponse(c.Sections.PersonalInfo, c.Sections.SkillsOrCv,
-                c.Sections.Experience, c.Sections.Portfolio, c.Sections.WorkPreferences));
+            c2.Percentage,
+            c2.IsCompleted,
+            new ProfileSectionsResponse(c2.Sections.PersonalInfo, c2.Sections.SkillsOrCv,
+                c2.Sections.Experience, c2.Sections.Portfolio, c2.Sections.WorkPreferences,
+                c2.Sections.EducationOrCertifications));
     }
 }
