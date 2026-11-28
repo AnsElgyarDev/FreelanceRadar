@@ -20,6 +20,7 @@ builder.Services.AddCors(o => o.AddPolicy("Frontend", p => p
     .AllowAnyHeader()
     .AllowAnyMethod()));
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddSingleton<IEmailSender, LoggingEmailSender>();
 
 builder.Services.AddAppPolicies();
 builder.Services.AddJwtAuth();
@@ -65,7 +66,11 @@ api.MapCatalogEndpoints();
 api.MapProfileEndpoints();
 api.MapExperienceEndpoints();
 api.MapPortfolioEndpoints();
-
+app.MapEducationEndpoints();
+app.MapCertificationEndpoints();
+app.MapLanguageEndpoints();
+app.MapTrackEndpoints();
+app.MapCvEndpoints();
 app.MapGet("/health", () => Results.Ok(new { status = "healthy" }));
 app.MapAuthEndpoints();
 app.MapUserEndpoints();

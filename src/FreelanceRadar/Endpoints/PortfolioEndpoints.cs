@@ -26,18 +26,20 @@ public static class PortfolioEndpoints
     }
 
     private static FieldErrors Check(PortfolioRequest r, out string? title, out string? description,
-        out string? projectUrl, out string? imageUrl)
+        out string? role, out string? technologies, out string? projectUrl, out string? imageUrl)
     {
         var v = new FieldErrors();
         title = v.Text("title", r.Title, true, 150);
         description = v.Text("description", r.Description, false, 2000);
+        role = v.Text("role", r.Role, false, 100);
+        technologies = v.Text("technologies", r.Technologies, false, 500);
         projectUrl = v.Url("projectUrl", r.ProjectUrl);
         imageUrl = v.Url("imageUrl", r.ImageUrl);
         return v;
     }
 
     private static PortfolioResponse ToResponse(Portfolio p) =>
-        new(p.Id, p.Title, p.Description, p.ProjectUrl, p.ImageUrl, p.CompletedAt);
+        new(p.Id, p.Title, p.Description, p.Role, p.Technologies, p.ProjectUrl, p.ImageUrl, p.CompletedAt);
 
     private static async Task<IResult> GetAll(ClaimsPrincipal principal, AppDbContext db)
     {
@@ -47,7 +49,7 @@ public static class PortfolioEndpoints
             .Where(p => p.UserId == userId)
             .OrderByDescending(p => p.CompletedAt)
             .ThenByDescending(p => p.Id)
-            .Select(p => new PortfolioResponse(p.Id, p.Title, p.Description, p.ProjectUrl, p.ImageUrl, p.CompletedAt))
+            .Select(p => new PortfolioResponse(p.Id, p.Title, p.Description, p.Role, p.Technologies, p.ProjectUrl, p.ImageUrl, p.CompletedAt))
             .ToListAsync();
         return Results.Ok(items);
     }
@@ -56,7 +58,7 @@ public static class PortfolioEndpoints
     {
         if (!principal.TryGetUserId(out var userId)) return Results.Unauthorized();
 
-        var v = Check(request, out var title, out var description, out var projectUrl, out var imageUrl);
+        var v = Check(request, out var title, out var description, out var role, out var technologies, out var projectUrl, out var imageUrl);
         if (v.HasErrors) return v.ToResult();
 
         if (!await db.IsActiveUserAsync(userId)) return Results.Unauthorized();
@@ -68,6 +70,8 @@ public static class PortfolioEndpoints
             UserId = userId,
             Title = title!,
             Description = description,
+            Role = role,
+            Technologies = technologies,
             ProjectUrl = projectUrl,
             ImageUrl = imageUrl,
             CompletedAt = request.CompletedAt
@@ -82,7 +86,7 @@ public static class PortfolioEndpoints
     {
         if (!principal.TryGetUserId(out var userId)) return Results.Unauthorized();
 
-        var v = Check(request, out var title, out var description, out var projectUrl, out var imageUrl);
+        var v = Check(request, out var title, out var description, out var role, out var technologies, out var projectUrl, out var imageUrl);
         if (v.HasErrors) return v.ToResult();
 
         var entity = await db.Portfolios.FirstOrDefaultAsync(p => p.Id == id && p.UserId == userId);
@@ -90,6 +94,8 @@ public static class PortfolioEndpoints
 
         entity.Title = title!;
         entity.Description = description;
+        entity.Role = role;
+        entity.Technologies = technologies;
         entity.ProjectUrl = projectUrl;
         entity.ImageUrl = imageUrl;
         entity.CompletedAt = request.CompletedAt;
