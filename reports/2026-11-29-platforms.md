@@ -7,18 +7,19 @@ Added the P1 Platforms foundation and read-only APIs. Seeded five supported mark
 Files added or changed:
 - Platform and user connection entities, enums, EF configurations, DbContext and seed data
 - `20261129000015_AddPlatforms` migration and model snapshot
-- Platform DTOs and endpoints
+- Platform DTOs and endpoints, including the generic `PagedResult<T>` DTO
 - `Program.cs` endpoint registration
 
 Commits:
 - `c9ffd64 feat(platforms): add platform entities and migration`
 - `32db027 feat(platforms): add platform listing endpoints`
+- `d69a9be feat(platforms): add paged platform responses`
 
 ## 3. Endpoints added
 - `GET /api/platforms?page=1&pageSize=20` — authenticated
 - `GET /api/profile/me/platform-connections?page=1&pageSize=20` — authenticated
 
-The connection list is filtered by the JWT user ID. The platform catalog is paginated and contains only enabled platforms.
+The connection list is filtered by the JWT user ID. The platform catalog is paginated and contains only enabled platforms. Both responses use `PagedResult<T>` with `items`, `page`, `pageSize`, and `totalCount`.
 
 ## 4. Swagger testing
 Authenticate in Swagger, then test:
@@ -28,7 +29,12 @@ Authenticate in Swagger, then test:
 Expected empty connection array for a user with no connection records:
 
 ```json
-[]
+{
+  "items": [],
+  "page": 1,
+  "pageSize": 20,
+  "totalCount": 0
+}
 ```
 
 ## 5. Risks, assumptions, and uncertainty
