@@ -85,3 +85,9 @@ Then test `GET /api/applications?page=1&pageSize=20`, `GET /api/applications/{id
 
 ## 7. Next step
 Wait for approval before beginning Preferences.
+
+## Applications follow-up — 2026-11-29
+- Both application creation endpoints now return 409 Conflict with `An application for this opportunity already exists.` when the authenticated user already has an application linked to that opportunity. Manual entries without an `opportunityId` are unaffected.
+- Status and notes updates explicitly set `UpdatedAt`. `LastStatusUpdateAt` and `StatusSource` change only when the status value actually changes.
+- No schema changes or migration were needed.
+- Follow-up commit: `7da8f51 fix(applications): reject duplicate opportunity entries`
