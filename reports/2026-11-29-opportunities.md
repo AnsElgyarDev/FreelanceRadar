@@ -10,7 +10,7 @@ Files and migration:
 - `Models/Client.cs`, `Models/Opportunity.cs`, `Models/OpportunitySkill.cs`, and opportunity enums
 - Opportunity EF configurations and `DbContext` sets
 - Demo clients, opportunities, and opportunity skills in `SeedData.cs`
-- `Migrations/20261129083325_AddOpportunities.cs` and snapshot updates
+- `Migrations/20261129084445_AddOpportunities.cs` and snapshot updates
 - `Dtos/OpportunityDtos.cs`
 - `Endpoints/OpportunityEndpoints.cs`
 - `Program.cs` endpoint registration
@@ -18,8 +18,9 @@ Files and migration:
 Commits:
 - `ba4df83 feat(opportunities): add entities seed and migration`
 - `ed5342d feat(opportunities): add paged discovery endpoints`
+- `10cf0cb fix(opportunities): stabilize seeded timestamps`
 
-The migration was generated but not applied.
+The migration was removed and regenerated as `20261129084445_AddOpportunities` with fixed seed timestamps. It was generated but not applied. `dotnet ef migrations has-pending-model-changes` reports: `No changes have been made to the model since the last migration.`
 
 ## 3. Endpoints added
 All routes require authentication.
@@ -70,6 +71,7 @@ GET /api/opportunities/1/source
 
 ## 6. Risks, assumptions, and uncertainty
 - Seeded opportunities are synthetic and marked Demo.
+- Seeded Client and Opportunity `CreatedAt` and `UpdatedAt` values are fixed at `2026-11-25 12:00 UTC` to keep snapshots deterministic.
 - `New` means published within the last seven UTC days.
 - No migration was applied.
 - Page size is capped at 100.
