@@ -27,3 +27,9 @@ public enum OpportunityBudgetType { Fixed, Hourly }
 public enum OpportunitySourceType { Live, Synced, Manual, Demo }
 
 public enum OpportunityDataStatus { Available, Stale, MissingData, PendingValidation }
+
+public enum ApplicationStatus { UnderReview, Accepted, Rejected }
+
+public enum ApplicationSourceType { SubmittedThroughFreelanceRadar, ExternalManualEntry, AuthorizedPlatformIntegration }
+
+public enum ApplicationStatusSource { Manual, AuthorizedPlatformSync }

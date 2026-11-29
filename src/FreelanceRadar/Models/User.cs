@@ -28,4 +28,5 @@ public class User : IAuditable
     public ICollection<CvFile> CvFiles { get; set; } = new List<CvFile>();
     public ICollection<UserPlatformConnection> PlatformConnections { get; set; } = new List<UserPlatformConnection>();
     public ICollection<SavedOpportunity> SavedOpportunities { get; set; } = new List<SavedOpportunity>();
+    public ICollection<Application> Applications { get; set; } = new List<Application>();
 }
