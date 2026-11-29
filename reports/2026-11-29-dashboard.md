@@ -11,7 +11,7 @@ Added one authenticated dashboard summary endpoint. It reads profile completion,
 
 Commits:
 - `77ecfc4 feat(dashboard): add user dashboard summary endpoint`
-- Report: pending.
+- This report is committed separately.
 
 ## 3. Endpoint added
 - `GET /api/dashboard?recommendationsLimit=5` — requires authentication and an active user. `recommendationsLimit` must be between 1 and 20.
@@ -37,11 +37,11 @@ Verify that an invalid limit returns 400:
 GET /api/dashboard?recommendationsLimit=21
 ```
 
-With no profile, applications, saved opportunities, preferences, or cached matches, the endpoint returns zero counts, null optional user/preferences fields, and an empty recommendations list.
+With no profile, applications, saved opportunities, preferences, or cached matches, the endpoint returns zero counts, null names/preferences, the account's current photo value, and an empty recommendations list.
 
 ## 5. Spec comparison and implementation choices
 - `docs/Spec.md` §20 gives an illustrative dashboard response with user information, profile completion, new-opportunity and strong-match counts, recommendations, saved count, and application status summary. It explicitly allows adapting to existing DTOs/data. It lists no route or exact DTO shape; this implementation uses `GET /api/dashboard` and small dashboard-specific DTOs.
-- Profile completion reuses `ProfileCompletion.Calculate`. First/last name are derived by splitting the existing `FreelancerProfile.FullName` at the first whitespace; a missing profile yields null names/photo and zero completion.
+- Profile completion reuses `ProfileCompletion.Calculate`. First/last name are derived by splitting the existing `FreelancerProfile.FullName` at the first whitespace; a missing profile yields null names and zero completion. The photo comes from the authenticated user's account record.
 - New opportunities follow the existing opportunity endpoint's definition: active opportunities published in the last seven days.
 - Strong matches are cached rows with score >= 80 and an active opportunity. Recommended opportunities are the caller's highest-scored cached active matches, capped by the validated limit and tie-broken by opportunity ID.
 - Dashboard only reads `MatchResults`; absent cache entries are not calculated or saved. The recommendation list can therefore be empty until matching has been populated by the Matching group's existing endpoints.
