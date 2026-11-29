@@ -21,3 +21,9 @@ public enum PlatformIntegrationStatus { OfficialIntegrationAvailable, Authorizat
 public enum PlatformConnectionMethod { OfficialApiOauth, AuthorizedIntegration, ManualPlatformLink }
 
 public enum PlatformConnectionStatus { NotConnected, Connecting, UnderReview, Connected, LimitedAccess, ConnectionExpired, ConnectionError }
+
+public enum OpportunityBudgetType { Fixed, Hourly }
+
+public enum OpportunitySourceType { Live, Synced, Manual, Demo }
+
+public enum OpportunityDataStatus { Available, Stale, MissingData, PendingValidation }

@@ -30,6 +30,9 @@ public class AppDbContext : DbContext
     public DbSet<CvAnalysis> CvAnalyses => Set<CvAnalysis>();
     public DbSet<Platform> Platforms => Set<Platform>();
     public DbSet<UserPlatformConnection> UserPlatformConnections => Set<UserPlatformConnection>();
+    public DbSet<Client> Clients => Set<Client>();
+    public DbSet<Opportunity> Opportunities => Set<Opportunity>();
+    public DbSet<OpportunitySkill> OpportunitySkills => Set<OpportunitySkill>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
