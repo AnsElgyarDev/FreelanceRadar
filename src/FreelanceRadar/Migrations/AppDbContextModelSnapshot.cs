@@ -22,6 +22,105 @@ namespace FreelanceRadar.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("FreelanceRadar.Models.Application", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("ApplicationDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal?>("BudgetMaxSnapshot")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("BudgetMinSnapshot")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("BudgetTypeSnapshot")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CurrencySnapshot")
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("char(3)")
+                        .IsFixedLength();
+
+                    b.Property<DateTime>("LastStatusUpdateAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<int?>("OpportunityId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PlatformId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ProjectDescriptionSnapshot")
+                        .HasMaxLength(10000)
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ProjectTitleSnapshot")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("ProjectUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("SourceType")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("StatusSource")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("SubmittedProposalSnapshot")
+                        .HasMaxLength(10000)
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OpportunityId");
+
+                    b.HasIndex("PlatformId");
+
+                    b.HasIndex("UserId", "ApplicationDate");
+
+                    b.HasIndex("UserId", "Status");
+
+                    b.ToTable("Applications", t =>
+                        {
+                            t.HasCheckConstraint("CK_Applications_BudgetRange", "[BudgetMinSnapshot] IS NULL OR [BudgetMaxSnapshot] IS NULL OR [BudgetMinSnapshot] <= [BudgetMaxSnapshot]");
+                        });
+                });
+
             modelBuilder.Entity("FreelanceRadar.Models.Category", b =>
                 {
                     b.Property<int>("Id")
@@ -154,6 +253,123 @@ namespace FreelanceRadar.Migrations
                     b.ToTable("Certifications", t =>
                         {
                             t.HasCheckConstraint("CK_Certifications_DateRange", "[IssueDate] IS NULL OR [ExpiryDate] IS NULL OR [ExpiryDate] >= [IssueDate]");
+                        });
+                });
+
+            modelBuilder.Entity("FreelanceRadar.Models.Client", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Currency")
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("char(3)")
+                        .IsFixedLength();
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("ExternalClientId")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<decimal?>("HiringRate")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<bool?>("PaymentVerified")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("PlatformId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ProfileUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<decimal?>("Rating")
+                        .HasPrecision(3, 2)
+                        .HasColumnType("decimal(3,2)");
+
+                    b.Property<int?>("TotalProjectsHired")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TotalProjectsPosted")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TotalReviews")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlatformId", "ExternalClientId")
+                        .IsUnique()
+                        .HasFilter("[PlatformId] IS NOT NULL AND [ExternalClientId] IS NOT NULL");
+
+                    b.ToTable("Clients", t =>
+                        {
+                            t.HasCheckConstraint("CK_Clients_HiringRate", "[HiringRate] IS NULL OR ([HiringRate] >= 0 AND [HiringRate] <= 100)");
+
+                            t.HasCheckConstraint("CK_Clients_Rating", "[Rating] IS NULL OR ([Rating] >= 0 AND [Rating] <= 5)");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayName = "Northwind Demo",
+                            ExternalClientId = "demo-client-1",
+                            PlatformId = 1,
+                            UpdatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayName = "Contoso Sample",
+                            ExternalClientId = "demo-client-2",
+                            PlatformId = 2,
+                            UpdatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayName = "Dar Alamal Demo",
+                            ExternalClientId = "demo-client-3",
+                            PlatformId = 3,
+                            UpdatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CreatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayName = "Future Labs Demo",
+                            ExternalClientId = "demo-client-4",
+                            PlatformId = 4,
+                            UpdatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CreatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
+                            DisplayName = "Khamsat Demo",
+                            ExternalClientId = "demo-client-5",
+                            PlatformId = 5,
+                            UpdatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc)
                         });
                 });
 
@@ -478,6 +694,392 @@ namespace FreelanceRadar.Migrations
                         });
                 });
 
+            modelBuilder.Entity("FreelanceRadar.Models.MatchResult", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AnalysisJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CalculatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("OpportunityId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Score")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OpportunityId");
+
+                    b.HasIndex("UserId", "OpportunityId")
+                        .IsUnique();
+
+                    b.HasIndex("UserId", "Score");
+
+                    b.ToTable("MatchResults", t =>
+                        {
+                            t.HasCheckConstraint("CK_MatchResults_Score", "[Score] >= 0 AND [Score] <= 100");
+                        });
+                });
+
+            modelBuilder.Entity("FreelanceRadar.Models.Opportunity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<decimal?>("BudgetMax")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("BudgetMin")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("BudgetType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int?>("CategoryId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ClientId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CollectedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Currency")
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("char(3)")
+                        .IsFixedLength();
+
+                    b.Property<string>("DataStatus")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(10000)
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ExperienceLevel")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("ExternalOpportunityId")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("LastUpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("PlatformId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ProjectUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("PublishedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("SourceType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
+
+                    b.HasIndex("ClientId");
+
+                    b.HasIndex("IsActive");
+
+                    b.HasIndex("PublishedAt");
+
+                    b.HasIndex("PlatformId", "ExternalOpportunityId")
+                        .IsUnique()
+                        .HasFilter("[PlatformId] IS NOT NULL AND [ExternalOpportunityId] IS NOT NULL");
+
+                    b.ToTable("Opportunities", t =>
+                        {
+                            t.HasCheckConstraint("CK_Opportunities_BudgetRange", "[BudgetMin] IS NULL OR [BudgetMax] IS NULL OR [BudgetMin] <= [BudgetMax]");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            BudgetMax = 1200m,
+                            BudgetMin = 600m,
+                            BudgetType = "Fixed",
+                            CategoryId = 3,
+                            ClientId = 1,
+                            CollectedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
+                            Currency = "USD",
+                            DataStatus = "Available",
+                            Description = "Demo project: Build ASP.NET Core API. This synthetic listing is for P1 UI and backend testing.",
+                            ExperienceLevel = "Mid",
+                            ExternalOpportunityId = "demo-opportunity-1",
+                            IsActive = true,
+                            LastUpdatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
+                            PlatformId = 1,
+                            PublishedAt = new DateTime(2026, 11, 20, 12, 0, 0, 0, DateTimeKind.Utc),
+                            SourceType = "Demo",
+                            Title = "Build ASP.NET Core API",
+                            UpdatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 2,
+                            BudgetMax = 45m,
+                            BudgetMin = 25m,
+                            BudgetType = "Hourly",
+                            CategoryId = 1,
+                            ClientId = 2,
+                            CollectedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
+                            Currency = "USD",
+                            DataStatus = "Available",
+                            Description = "Demo project: React Dashboard Redesign. This synthetic listing is for P1 UI and backend testing.",
+                            ExperienceLevel = "Senior",
+                            ExternalOpportunityId = "demo-opportunity-2",
+                            IsActive = true,
+                            LastUpdatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
+                            PlatformId = 2,
+                            PublishedAt = new DateTime(2026, 11, 21, 12, 0, 0, 0, DateTimeKind.Utc),
+                            SourceType = "Demo",
+                            Title = "React Dashboard Redesign",
+                            UpdatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 3,
+                            BudgetMax = 900m,
+                            BudgetMin = 400m,
+                            BudgetType = "Fixed",
+                            CategoryId = 1,
+                            ClientId = 3,
+                            CollectedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
+                            Currency = "USD",
+                            DataStatus = "Available",
+                            Description = "Demo project: WordPress Business Website. This synthetic listing is for P1 UI and backend testing.",
+                            ExperienceLevel = "Junior",
+                            ExternalOpportunityId = "demo-opportunity-3",
+                            IsActive = true,
+                            LastUpdatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
+                            PlatformId = 3,
+                            PublishedAt = new DateTime(2026, 11, 22, 12, 0, 0, 0, DateTimeKind.Utc),
+                            SourceType = "Demo",
+                            Title = "WordPress Business Website",
+                            UpdatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 4,
+                            BudgetMax = 700m,
+                            BudgetMin = 350m,
+                            BudgetType = "Fixed",
+                            CategoryId = 4,
+                            ClientId = 4,
+                            CollectedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
+                            Currency = "USD",
+                            DataStatus = "Available",
+                            Description = "Demo project: Python Data Analysis Report. This synthetic listing is for P1 UI and backend testing.",
+                            ExperienceLevel = "Mid",
+                            ExternalOpportunityId = "demo-opportunity-4",
+                            IsActive = true,
+                            LastUpdatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
+                            PlatformId = 4,
+                            PublishedAt = new DateTime(2026, 11, 23, 12, 0, 0, 0, DateTimeKind.Utc),
+                            SourceType = "Demo",
+                            Title = "Python Data Analysis Report",
+                            UpdatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 5,
+                            BudgetMax = 550m,
+                            BudgetMin = 250m,
+                            BudgetType = "Fixed",
+                            CategoryId = 5,
+                            ClientId = 5,
+                            CollectedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
+                            Currency = "USD",
+                            DataStatus = "Available",
+                            Description = "Demo project: UI/UX Landing Page Concept. This synthetic listing is for P1 UI and backend testing.",
+                            ExperienceLevel = "Mid",
+                            ExternalOpportunityId = "demo-opportunity-5",
+                            IsActive = true,
+                            LastUpdatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
+                            PlatformId = 5,
+                            PublishedAt = new DateTime(2026, 11, 24, 12, 0, 0, 0, DateTimeKind.Utc),
+                            SourceType = "Demo",
+                            Title = "UI/UX Landing Page Concept",
+                            UpdatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 6,
+                            BudgetMax = 60m,
+                            BudgetMin = 30m,
+                            BudgetType = "Hourly",
+                            CategoryId = 6,
+                            ClientId = 2,
+                            CollectedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
+                            CreatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
+                            Currency = "USD",
+                            DataStatus = "Available",
+                            Description = "Demo project: Azure Deployment Automation. This synthetic listing is for P1 UI and backend testing.",
+                            ExperienceLevel = "Senior",
+                            ExternalOpportunityId = "demo-opportunity-6",
+                            IsActive = true,
+                            LastUpdatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
+                            PlatformId = 2,
+                            PublishedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
+                            SourceType = "Demo",
+                            Title = "Azure Deployment Automation",
+                            UpdatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc)
+                        });
+                });
+
+            modelBuilder.Entity("FreelanceRadar.Models.OpportunitySkill", b =>
+                {
+                    b.Property<int>("OpportunityId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SkillId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsRequired")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("MinimumLevel")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("OpportunityId", "SkillId");
+
+                    b.HasIndex("SkillId");
+
+                    b.ToTable("OpportunitySkills");
+
+                    b.HasData(
+                        new
+                        {
+                            OpportunityId = 1,
+                            SkillId = 3,
+                            IsRequired = true,
+                            MinimumLevel = "Advanced"
+                        },
+                        new
+                        {
+                            OpportunityId = 1,
+                            SkillId = 5,
+                            IsRequired = true,
+                            MinimumLevel = "Intermediate"
+                        },
+                        new
+                        {
+                            OpportunityId = 2,
+                            SkillId = 7,
+                            IsRequired = true,
+                            MinimumLevel = "Advanced"
+                        },
+                        new
+                        {
+                            OpportunityId = 2,
+                            SkillId = 8,
+                            IsRequired = true,
+                            MinimumLevel = "Advanced"
+                        },
+                        new
+                        {
+                            OpportunityId = 3,
+                            SkillId = 27,
+                            IsRequired = true,
+                            MinimumLevel = "Intermediate"
+                        },
+                        new
+                        {
+                            OpportunityId = 4,
+                            SkillId = 12,
+                            IsRequired = true,
+                            MinimumLevel = "Advanced"
+                        },
+                        new
+                        {
+                            OpportunityId = 4,
+                            SkillId = 35,
+                            IsRequired = true,
+                            MinimumLevel = "Intermediate"
+                        },
+                        new
+                        {
+                            OpportunityId = 5,
+                            SkillId = 25,
+                            IsRequired = true,
+                            MinimumLevel = "Advanced"
+                        },
+                        new
+                        {
+                            OpportunityId = 5,
+                            SkillId = 26,
+                            IsRequired = true,
+                            MinimumLevel = "Advanced"
+                        },
+                        new
+                        {
+                            OpportunityId = 6,
+                            SkillId = 28,
+                            IsRequired = true,
+                            MinimumLevel = "Advanced"
+                        },
+                        new
+                        {
+                            OpportunityId = 6,
+                            SkillId = 29,
+                            IsRequired = true,
+                            MinimumLevel = "Advanced"
+                        });
+                });
+
             modelBuilder.Entity("FreelanceRadar.Models.PasswordResetToken", b =>
                 {
                     b.Property<int>("Id")
@@ -511,6 +1113,112 @@ namespace FreelanceRadar.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("PasswordResetTokens");
+                });
+
+            modelBuilder.Entity("FreelanceRadar.Models.Platform", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("IntegrationStatus")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsOfficialIntegrationAvailable")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LogoUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.ToTable("Platforms");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            DisplayName = "Freelancer.com",
+                            IntegrationStatus = "Unsupported",
+                            IsEnabled = true,
+                            IsOfficialIntegrationAvailable = false,
+                            Name = "Freelancer",
+                            Slug = "freelancer"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            DisplayName = "Upwork",
+                            IntegrationStatus = "Unsupported",
+                            IsEnabled = true,
+                            IsOfficialIntegrationAvailable = false,
+                            Name = "Upwork",
+                            Slug = "upwork"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            DisplayName = "Mostaql",
+                            IntegrationStatus = "Unsupported",
+                            IsEnabled = true,
+                            IsOfficialIntegrationAvailable = false,
+                            Name = "Mostaql",
+                            Slug = "mostaql"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            DisplayName = "Nafezly",
+                            IntegrationStatus = "Unsupported",
+                            IsEnabled = true,
+                            IsOfficialIntegrationAvailable = false,
+                            Name = "Nafezly",
+                            Slug = "nafezly"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Description = "Predefined services and project marketplace.",
+                            DisplayName = "Khamsat",
+                            IntegrationStatus = "Unsupported",
+                            IsEnabled = true,
+                            IsOfficialIntegrationAvailable = false,
+                            Name = "Khamsat",
+                            Slug = "khamsat"
+                        });
                 });
 
             modelBuilder.Entity("FreelanceRadar.Models.Portfolio", b =>
@@ -692,6 +1400,35 @@ namespace FreelanceRadar.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("RefreshTokens");
+                });
+
+            modelBuilder.Entity("FreelanceRadar.Models.SavedOpportunity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("OpportunityId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("SavedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OpportunityId");
+
+                    b.HasIndex("SavedAt");
+
+                    b.HasIndex("UserId", "OpportunityId")
+                        .IsUnique();
+
+                    b.ToTable("SavedOpportunities");
                 });
 
             modelBuilder.Entity("FreelanceRadar.Models.Skill", b =>
@@ -1375,6 +2112,112 @@ namespace FreelanceRadar.Migrations
                     b.ToTable("UserLanguages");
                 });
 
+            modelBuilder.Entity("FreelanceRadar.Models.UserPlatformConnection", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ConnectionMethod")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("ConnectionStatus")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ExternalAccountReference")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime?>("LastSyncAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("PlatformId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlatformId");
+
+                    b.HasIndex("UserId", "PlatformId")
+                        .IsUnique();
+
+                    b.ToTable("UserPlatformConnections");
+                });
+
+            modelBuilder.Entity("FreelanceRadar.Models.UserPreference", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("ApplicationStatusUpdates")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("ImportantPlatformUpdates")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<bool>("NewInvitations")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("NewMatchingOpportunities")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("PreferredBudgetType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<bool>("Reminders")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("StrongMatches")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Theme")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("UserPreferences");
+                });
+
             modelBuilder.Entity("FreelanceRadar.Models.UserProfessionalTrack", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -1424,6 +2267,31 @@ namespace FreelanceRadar.Migrations
                         });
                 });
 
+            modelBuilder.Entity("FreelanceRadar.Models.Application", b =>
+                {
+                    b.HasOne("FreelanceRadar.Models.Opportunity", "Opportunity")
+                        .WithMany()
+                        .HasForeignKey("OpportunityId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("FreelanceRadar.Models.Platform", "Platform")
+                        .WithMany()
+                        .HasForeignKey("PlatformId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("FreelanceRadar.Models.User", "User")
+                        .WithMany("Applications")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Opportunity");
+
+                    b.Navigation("Platform");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("FreelanceRadar.Models.Certification", b =>
                 {
                     b.HasOne("FreelanceRadar.Models.User", "User")
@@ -1433,6 +2301,16 @@ namespace FreelanceRadar.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("FreelanceRadar.Models.Client", b =>
+                {
+                    b.HasOne("FreelanceRadar.Models.Platform", "Platform")
+                        .WithMany()
+                        .HasForeignKey("PlatformId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Platform");
                 });
 
             modelBuilder.Entity("FreelanceRadar.Models.CvAnalysis", b =>
@@ -1501,6 +2379,64 @@ namespace FreelanceRadar.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("FreelanceRadar.Models.MatchResult", b =>
+                {
+                    b.HasOne("FreelanceRadar.Models.Opportunity", null)
+                        .WithMany()
+                        .HasForeignKey("OpportunityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("FreelanceRadar.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("FreelanceRadar.Models.Opportunity", b =>
+                {
+                    b.HasOne("FreelanceRadar.Models.Category", "Category")
+                        .WithMany()
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("FreelanceRadar.Models.Client", "Client")
+                        .WithMany("Opportunities")
+                        .HasForeignKey("ClientId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("FreelanceRadar.Models.Platform", "Platform")
+                        .WithMany()
+                        .HasForeignKey("PlatformId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Category");
+
+                    b.Navigation("Client");
+
+                    b.Navigation("Platform");
+                });
+
+            modelBuilder.Entity("FreelanceRadar.Models.OpportunitySkill", b =>
+                {
+                    b.HasOne("FreelanceRadar.Models.Opportunity", "Opportunity")
+                        .WithMany("OpportunitySkills")
+                        .HasForeignKey("OpportunityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("FreelanceRadar.Models.Skill", "Skill")
+                        .WithMany()
+                        .HasForeignKey("SkillId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Opportunity");
+
+                    b.Navigation("Skill");
+                });
+
             modelBuilder.Entity("FreelanceRadar.Models.PasswordResetToken", b =>
                 {
                     b.HasOne("FreelanceRadar.Models.User", "User")
@@ -1537,6 +2473,25 @@ namespace FreelanceRadar.Migrations
                         .IsRequired();
 
                     b.Navigation("ReplacedByToken");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("FreelanceRadar.Models.SavedOpportunity", b =>
+                {
+                    b.HasOne("FreelanceRadar.Models.Opportunity", "Opportunity")
+                        .WithMany("SavedByUsers")
+                        .HasForeignKey("OpportunityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("FreelanceRadar.Models.User", "User")
+                        .WithMany("SavedOpportunities")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Opportunity");
 
                     b.Navigation("User");
                 });
@@ -1590,6 +2545,36 @@ namespace FreelanceRadar.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("FreelanceRadar.Models.UserPlatformConnection", b =>
+                {
+                    b.HasOne("FreelanceRadar.Models.Platform", "Platform")
+                        .WithMany("UserConnections")
+                        .HasForeignKey("PlatformId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("FreelanceRadar.Models.User", "User")
+                        .WithMany("PlatformConnections")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Platform");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("FreelanceRadar.Models.UserPreference", b =>
+                {
+                    b.HasOne("FreelanceRadar.Models.User", "User")
+                        .WithOne("Preferences")
+                        .HasForeignKey("FreelanceRadar.Models.UserPreference", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("FreelanceRadar.Models.UserProfessionalTrack", b =>
                 {
                     b.HasOne("FreelanceRadar.Models.ProfessionalTrack", "ProfessionalTrack")
@@ -1635,9 +2620,26 @@ namespace FreelanceRadar.Migrations
                     b.Navigation("UserCategories");
                 });
 
+            modelBuilder.Entity("FreelanceRadar.Models.Client", b =>
+                {
+                    b.Navigation("Opportunities");
+                });
+
             modelBuilder.Entity("FreelanceRadar.Models.CvFile", b =>
                 {
                     b.Navigation("Analysis");
+                });
+
+            modelBuilder.Entity("FreelanceRadar.Models.Opportunity", b =>
+                {
+                    b.Navigation("OpportunitySkills");
+
+                    b.Navigation("SavedByUsers");
+                });
+
+            modelBuilder.Entity("FreelanceRadar.Models.Platform", b =>
+                {
+                    b.Navigation("UserConnections");
                 });
 
             modelBuilder.Entity("FreelanceRadar.Models.ProfessionalTrack", b =>
@@ -1654,6 +2656,8 @@ namespace FreelanceRadar.Migrations
 
             modelBuilder.Entity("FreelanceRadar.Models.User", b =>
                 {
+                    b.Navigation("Applications");
+
                     b.Navigation("Certifications");
 
                     b.Navigation("CvFiles");
@@ -1666,11 +2670,17 @@ namespace FreelanceRadar.Migrations
 
                     b.Navigation("PasswordResetTokens");
 
+                    b.Navigation("PlatformConnections");
+
                     b.Navigation("Portfolios");
+
+                    b.Navigation("Preferences");
 
                     b.Navigation("Profile");
 
                     b.Navigation("RefreshTokens");
+
+                    b.Navigation("SavedOpportunities");
 
                     b.Navigation("UserCategories");
 

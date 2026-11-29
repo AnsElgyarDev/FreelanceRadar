@@ -106,4 +106,103 @@ public static class SeedData
     public static ProfessionalTrack[] ProfessionalTracks { get; } = ProfessionalTrackDefs
         .Select((t, i) => new ProfessionalTrack { Id = i + 1, Name = t.Name, Slug = t.Slug })
         .ToArray();
+
+    private static readonly (string Name, string DisplayName, string Slug, string? Description)[] PlatformDefs =
+    [
+        ("Freelancer", "Freelancer.com", "freelancer", null),
+        ("Upwork", "Upwork", "upwork", null),
+        ("Mostaql", "Mostaql", "mostaql", null),
+        ("Nafezly", "Nafezly", "nafezly", null),
+        ("Khamsat", "Khamsat", "khamsat", "Predefined services and project marketplace." )
+    ];
+
+    public static Platform[] Platforms { get; } = PlatformDefs
+        .Select((p, i) => new Platform
+        {
+            Id = i + 1,
+            Name = p.Name,
+            DisplayName = p.DisplayName,
+            Slug = p.Slug,
+            LogoUrl = null,
+            Description = p.Description,
+            IntegrationStatus = PlatformIntegrationStatus.Unsupported,
+            IsEnabled = true,
+            IsOfficialIntegrationAvailable = false
+        })
+        .ToArray();
+
+    private static readonly DateTime SeedTimestamp = new(2026, 11, 25, 12, 0, 0, DateTimeKind.Utc);
+
+    private static readonly (int Id, int PlatformId, string Name)[] ClientDefs =
+    [
+        (1, 1, "Northwind Demo"),
+        (2, 2, "Contoso Sample"),
+        (3, 3, "Dar Alamal Demo"),
+        (4, 4, "Future Labs Demo"),
+        (5, 5, "Khamsat Demo")
+    ];
+
+    public static Client[] Clients { get; } = ClientDefs
+        .Select(c => new Client
+        {
+            Id = c.Id,
+            PlatformId = c.PlatformId,
+            ExternalClientId = $"demo-client-{c.Id}",
+            DisplayName = c.Name,
+            CreatedAt = SeedTimestamp,
+            UpdatedAt = SeedTimestamp
+        })
+        .ToArray();
+
+    private static readonly (int Id, int PlatformId, int ClientId, int CategoryId, string Title, OpportunityBudgetType BudgetType, decimal Min, decimal Max, ExperienceLevel Level)[] OpportunityDefs =
+    [
+        (1, 1, 1, 3, "Build ASP.NET Core API", OpportunityBudgetType.Fixed, 600m, 1200m, ExperienceLevel.Mid),
+        (2, 2, 2, 1, "React Dashboard Redesign", OpportunityBudgetType.Hourly, 25m, 45m, ExperienceLevel.Senior),
+        (3, 3, 3, 1, "WordPress Business Website", OpportunityBudgetType.Fixed, 400m, 900m, ExperienceLevel.Junior),
+        (4, 4, 4, 4, "Python Data Analysis Report", OpportunityBudgetType.Fixed, 350m, 700m, ExperienceLevel.Mid),
+        (5, 5, 5, 5, "UI/UX Landing Page Concept", OpportunityBudgetType.Fixed, 250m, 550m, ExperienceLevel.Mid),
+        (6, 2, 2, 6, "Azure Deployment Automation", OpportunityBudgetType.Hourly, 30m, 60m, ExperienceLevel.Senior)
+    ];
+
+    public static Opportunity[] Opportunities { get; } = OpportunityDefs
+        .Select(o => new Opportunity
+        {
+            Id = o.Id,
+            ExternalOpportunityId = $"demo-opportunity-{o.Id}",
+            PlatformId = o.PlatformId,
+            ClientId = o.ClientId,
+            CategoryId = o.CategoryId,
+            Title = o.Title,
+            Description = $"Demo project: {o.Title}. This synthetic listing is for P1 UI and backend testing.",
+            ProjectUrl = null,
+            BudgetType = o.BudgetType,
+            BudgetMin = o.Min,
+            BudgetMax = o.Max,
+            Currency = "USD",
+            ExperienceLevel = o.Level,
+            PublishedAt = new DateTime(2026, 11, 20, 12, 0, 0, DateTimeKind.Utc).AddDays(o.Id - 1),
+            CollectedAt = SeedTimestamp,
+            LastUpdatedAt = SeedTimestamp,
+            SourceType = OpportunitySourceType.Demo,
+            DataStatus = OpportunityDataStatus.Available,
+            IsActive = true,
+            CreatedAt = SeedTimestamp,
+            UpdatedAt = SeedTimestamp
+        })
+        .ToArray();
+
+    public static OpportunitySkill[] OpportunitySkills { get; } =
+    [
+        new OpportunitySkill { OpportunityId = 1, SkillId = 3, IsRequired = true, MinimumLevel = SkillLevel.Advanced },
+        new OpportunitySkill { OpportunityId = 1, SkillId = 5, IsRequired = true, MinimumLevel = SkillLevel.Intermediate },
+        new OpportunitySkill { OpportunityId = 2, SkillId = 7, IsRequired = true, MinimumLevel = SkillLevel.Advanced },
+        new OpportunitySkill { OpportunityId = 2, SkillId = 8, IsRequired = true, MinimumLevel = SkillLevel.Advanced },
+        new OpportunitySkill { OpportunityId = 3, SkillId = 27, IsRequired = true, MinimumLevel = SkillLevel.Intermediate },
+        new OpportunitySkill { OpportunityId = 4, SkillId = 12, IsRequired = true, MinimumLevel = SkillLevel.Advanced },
+        new OpportunitySkill { OpportunityId = 4, SkillId = 35, IsRequired = true, MinimumLevel = SkillLevel.Intermediate },
+        new OpportunitySkill { OpportunityId = 5, SkillId = 25, IsRequired = true, MinimumLevel = SkillLevel.Advanced },
+        new OpportunitySkill { OpportunityId = 5, SkillId = 26, IsRequired = true, MinimumLevel = SkillLevel.Advanced },
+        new OpportunitySkill { OpportunityId = 6, SkillId = 28, IsRequired = true, MinimumLevel = SkillLevel.Advanced },
+        new OpportunitySkill { OpportunityId = 6, SkillId = 29, IsRequired = true, MinimumLevel = SkillLevel.Advanced }
+    ];
 }

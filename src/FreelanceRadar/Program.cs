@@ -63,6 +63,13 @@ if (app.Environment.IsDevelopment())
 
 var api = app.MapGroup("/api");
 api.MapCatalogEndpoints();
+api.MapPlatformEndpoints();
+api.MapOpportunityEndpoints();
+api.MapSavedOpportunityEndpoints();
+api.MapApplicationEndpoints();
+api.MapUserPreferenceEndpoints();
+api.MapMatchingEndpoints();
+api.MapDashboardEndpoints();
 api.MapProfileEndpoints();
 api.MapExperienceEndpoints();
 api.MapPortfolioEndpoints();
