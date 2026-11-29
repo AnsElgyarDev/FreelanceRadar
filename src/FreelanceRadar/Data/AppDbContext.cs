@@ -28,6 +28,8 @@ public class AppDbContext : DbContext
     public DbSet<UserProfessionalTrack> UserProfessionalTracks => Set<UserProfessionalTrack>();
     public DbSet<CvFile> CvFiles => Set<CvFile>();
     public DbSet<CvAnalysis> CvAnalyses => Set<CvAnalysis>();
+    public DbSet<Platform> Platforms => Set<Platform>();
+    public DbSet<UserPlatformConnection> UserPlatformConnections => Set<UserPlatformConnection>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -106,4 +106,28 @@ public static class SeedData
     public static ProfessionalTrack[] ProfessionalTracks { get; } = ProfessionalTrackDefs
         .Select((t, i) => new ProfessionalTrack { Id = i + 1, Name = t.Name, Slug = t.Slug })
         .ToArray();
+
+    private static readonly (string Name, string DisplayName, string Slug, string? Description)[] PlatformDefs =
+    [
+        ("Freelancer", "Freelancer.com", "freelancer", null),
+        ("Upwork", "Upwork", "upwork", null),
+        ("Mostaql", "Mostaql", "mostaql", null),
+        ("Nafezly", "Nafezly", "nafezly", null),
+        ("Khamsat", "Khamsat", "khamsat", "Predefined services and project marketplace." )
+    ];
+
+    public static Platform[] Platforms { get; } = PlatformDefs
+        .Select((p, i) => new Platform
+        {
+            Id = i + 1,
+            Name = p.Name,
+            DisplayName = p.DisplayName,
+            Slug = p.Slug,
+            LogoUrl = null,
+            Description = p.Description,
+            IntegrationStatus = PlatformIntegrationStatus.Unsupported,
+            IsEnabled = true,
+            IsOfficialIntegrationAvailable = false
+        })
+        .ToArray();
 }

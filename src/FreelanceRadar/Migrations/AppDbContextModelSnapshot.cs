@@ -513,6 +513,112 @@ namespace FreelanceRadar.Migrations
                     b.ToTable("PasswordResetTokens");
                 });
 
+            modelBuilder.Entity("FreelanceRadar.Models.Platform", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("IntegrationStatus")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsOfficialIntegrationAvailable")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LogoUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.ToTable("Platforms");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            DisplayName = "Freelancer.com",
+                            IntegrationStatus = "Unsupported",
+                            IsEnabled = true,
+                            IsOfficialIntegrationAvailable = false,
+                            Name = "Freelancer",
+                            Slug = "freelancer"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            DisplayName = "Upwork",
+                            IntegrationStatus = "Unsupported",
+                            IsEnabled = true,
+                            IsOfficialIntegrationAvailable = false,
+                            Name = "Upwork",
+                            Slug = "upwork"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            DisplayName = "Mostaql",
+                            IntegrationStatus = "Unsupported",
+                            IsEnabled = true,
+                            IsOfficialIntegrationAvailable = false,
+                            Name = "Mostaql",
+                            Slug = "mostaql"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            DisplayName = "Nafezly",
+                            IntegrationStatus = "Unsupported",
+                            IsEnabled = true,
+                            IsOfficialIntegrationAvailable = false,
+                            Name = "Nafezly",
+                            Slug = "nafezly"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Description = "Predefined services and project marketplace.",
+                            DisplayName = "Khamsat",
+                            IntegrationStatus = "Unsupported",
+                            IsEnabled = true,
+                            IsOfficialIntegrationAvailable = false,
+                            Name = "Khamsat",
+                            Slug = "khamsat"
+                        });
+                });
+
             modelBuilder.Entity("FreelanceRadar.Models.Portfolio", b =>
                 {
                     b.Property<int>("Id")
@@ -1375,6 +1481,57 @@ namespace FreelanceRadar.Migrations
                     b.ToTable("UserLanguages");
                 });
 
+            modelBuilder.Entity("FreelanceRadar.Models.UserPlatformConnection", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ConnectionMethod")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("ConnectionStatus")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ExternalAccountReference")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime?>("LastSyncAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("PlatformId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlatformId");
+
+                    b.HasIndex("UserId", "PlatformId")
+                        .IsUnique();
+
+                    b.ToTable("UserPlatformConnections");
+                });
+
             modelBuilder.Entity("FreelanceRadar.Models.UserProfessionalTrack", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -1590,6 +1747,25 @@ namespace FreelanceRadar.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("FreelanceRadar.Models.UserPlatformConnection", b =>
+                {
+                    b.HasOne("FreelanceRadar.Models.Platform", "Platform")
+                        .WithMany("UserConnections")
+                        .HasForeignKey("PlatformId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("FreelanceRadar.Models.User", "User")
+                        .WithMany("PlatformConnections")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Platform");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("FreelanceRadar.Models.UserProfessionalTrack", b =>
                 {
                     b.HasOne("FreelanceRadar.Models.ProfessionalTrack", "ProfessionalTrack")
@@ -1640,6 +1816,11 @@ namespace FreelanceRadar.Migrations
                     b.Navigation("Analysis");
                 });
 
+            modelBuilder.Entity("FreelanceRadar.Models.Platform", b =>
+                {
+                    b.Navigation("UserConnections");
+                });
+
             modelBuilder.Entity("FreelanceRadar.Models.ProfessionalTrack", b =>
                 {
                     b.Navigation("UserProfessionalTracks");
@@ -1665,6 +1846,8 @@ namespace FreelanceRadar.Migrations
                     b.Navigation("Experiences");
 
                     b.Navigation("PasswordResetTokens");
+
+                    b.Navigation("PlatformConnections");
 
                     b.Navigation("Portfolios");
 
