@@ -694,6 +694,45 @@ namespace FreelanceRadar.Migrations
                         });
                 });
 
+            modelBuilder.Entity("FreelanceRadar.Models.MatchResult", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AnalysisJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CalculatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("OpportunityId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Score")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OpportunityId");
+
+                    b.HasIndex("UserId", "OpportunityId")
+                        .IsUnique();
+
+                    b.HasIndex("UserId", "Score");
+
+                    b.ToTable("MatchResults", t =>
+                        {
+                            t.HasCheckConstraint("CK_MatchResults_Score", "[Score] >= 0 AND [Score] <= 100");
+                        });
+                });
+
             modelBuilder.Entity("FreelanceRadar.Models.Opportunity", b =>
                 {
                     b.Property<int>("Id")
@@ -2338,6 +2377,21 @@ namespace FreelanceRadar.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("FreelanceRadar.Models.MatchResult", b =>
+                {
+                    b.HasOne("FreelanceRadar.Models.Opportunity", null)
+                        .WithMany()
+                        .HasForeignKey("OpportunityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("FreelanceRadar.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("FreelanceRadar.Models.Opportunity", b =>
