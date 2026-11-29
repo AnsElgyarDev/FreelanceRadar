@@ -30,8 +30,9 @@ public static class PlatformEndpoints
         if (pageSize is < 1 or > 100) v.Add("pageSize", "pageSize must be between 1 and 100.");
         if (v.HasErrors) return v.ToResult();
 
-        var items = await db.Platforms.AsNoTracking()
-            .Where(p => p.IsEnabled)
+        var query = db.Platforms.AsNoTracking().Where(p => p.IsEnabled);
+        var totalCount = await query.CountAsync();
+        var items = await query
             .OrderBy(p => p.Name)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
@@ -47,7 +48,7 @@ public static class PlatformEndpoints
                 p.IsOfficialIntegrationAvailable))
             .ToListAsync();
 
-        return Results.Ok(items);
+        return Results.Ok(new PagedResult<PlatformResponse>(items, page, pageSize, totalCount));
     }
 
     private static async Task<IResult> GetMyConnections(
@@ -63,8 +64,9 @@ public static class PlatformEndpoints
         if (pageSize is < 1 or > 100) v.Add("pageSize", "pageSize must be between 1 and 100.");
         if (v.HasErrors) return v.ToResult();
 
-        var items = await db.UserPlatformConnections.AsNoTracking()
-            .Where(c => c.UserId == userId)
+        var query = db.UserPlatformConnections.AsNoTracking().Where(c => c.UserId == userId);
+        var totalCount = await query.CountAsync();
+        var items = await query
             .OrderBy(c => c.Platform.Name)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
@@ -83,6 +85,6 @@ public static class PlatformEndpoints
                 c.UpdatedAt))
             .ToListAsync();
 
-        return Results.Ok(items);
+        return Results.Ok(new PagedResult<PlatformConnectionResponse>(items, page, pageSize, totalCount));
     }
 }
