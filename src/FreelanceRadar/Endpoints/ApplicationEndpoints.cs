@@ -167,6 +167,14 @@ public static class ApplicationEndpoints
         if (opportunity is null)
             return Results.Problem(statusCode: StatusCodes.Status404NotFound, title: "Opportunity not found.");
 
+        if (await db.Applications.AnyAsync(a =>
+                a.UserId == userId && a.OpportunityId == opportunity.Id))
+        {
+            return Results.Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                title: "An application for this opportunity already exists.");
+        }
+
         var now = DateTime.UtcNow;
         var applicationDate = request.ApplicationDate ?? now;
         var application = new Application
@@ -253,6 +261,13 @@ public static class ApplicationEndpoints
                 return Results.Problem(statusCode: StatusCodes.Status404NotFound, title: "Opportunity not found.");
             if (opportunityPlatformId != request.PlatformId)
                 return FieldErrors.Single("platformId", "platformId must match the linked opportunity.");
+            if (await db.Applications.AnyAsync(a =>
+                    a.UserId == userId && a.OpportunityId == request.OpportunityId.Value))
+            {
+                return Results.Problem(
+                    statusCode: StatusCodes.Status409Conflict,
+                    title: "An application for this opportunity already exists.");
+            }
         }
 
         var application = new Application
@@ -310,9 +325,14 @@ public static class ApplicationEndpoints
         if (application is null)
             return Results.Problem(statusCode: StatusCodes.Status404NotFound, title: "Application not found.");
 
-        application.Status = status!.Value;
-        application.StatusSource = ApplicationStatusSource.Manual;
-        application.LastStatusUpdateAt = DateTime.UtcNow;
+        var now = DateTime.UtcNow;
+        if (application.Status != status!.Value)
+        {
+            application.Status = status.Value;
+            application.StatusSource = ApplicationStatusSource.Manual;
+            application.LastStatusUpdateAt = now;
+        }
+        application.UpdatedAt = now;
         await db.SaveChangesAsync();
         return Results.Ok(ToResponse(application));
     }
@@ -334,6 +354,7 @@ public static class ApplicationEndpoints
             return Results.Problem(statusCode: StatusCodes.Status404NotFound, title: "Application not found.");
 
         application.Notes = notes;
+        application.UpdatedAt = DateTime.UtcNow;
         await db.SaveChangesAsync();
         return Results.Ok(ToResponse(application));
     }
