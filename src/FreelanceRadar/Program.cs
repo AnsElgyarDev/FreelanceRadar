@@ -65,6 +65,7 @@ var api = app.MapGroup("/api");
 api.MapCatalogEndpoints();
 api.MapPlatformEndpoints();
 api.MapOpportunityEndpoints();
+api.MapSavedOpportunityEndpoints();
 api.MapProfileEndpoints();
 api.MapExperienceEndpoints();
 api.MapPortfolioEndpoints();
