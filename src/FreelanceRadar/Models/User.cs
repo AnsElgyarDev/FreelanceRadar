@@ -27,4 +27,5 @@ public class User : IAuditable
     public ICollection<UserProfessionalTrack> UserProfessionalTracks { get; set; } = new List<UserProfessionalTrack>();
     public ICollection<CvFile> CvFiles { get; set; } = new List<CvFile>();
     public ICollection<UserPlatformConnection> PlatformConnections { get; set; } = new List<UserPlatformConnection>();
+    public ICollection<SavedOpportunity> SavedOpportunities { get; set; } = new List<SavedOpportunity>();
 }

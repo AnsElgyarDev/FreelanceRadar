@@ -33,6 +33,7 @@ public class AppDbContext : DbContext
     public DbSet<Client> Clients => Set<Client>();
     public DbSet<Opportunity> Opportunities => Set<Opportunity>();
     public DbSet<OpportunitySkill> OpportunitySkills => Set<OpportunitySkill>();
+    public DbSet<SavedOpportunity> SavedOpportunities => Set<SavedOpportunity>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

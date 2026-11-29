@@ -1264,6 +1264,35 @@ namespace FreelanceRadar.Migrations
                     b.ToTable("RefreshTokens");
                 });
 
+            modelBuilder.Entity("FreelanceRadar.Models.SavedOpportunity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("OpportunityId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("SavedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OpportunityId");
+
+                    b.HasIndex("SavedAt");
+
+                    b.HasIndex("UserId", "OpportunityId")
+                        .IsUnique();
+
+                    b.ToTable("SavedOpportunities");
+                });
+
             modelBuilder.Entity("FreelanceRadar.Models.Skill", b =>
                 {
                     b.Property<int>("Id")
@@ -2215,6 +2244,25 @@ namespace FreelanceRadar.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("FreelanceRadar.Models.SavedOpportunity", b =>
+                {
+                    b.HasOne("FreelanceRadar.Models.Opportunity", "Opportunity")
+                        .WithMany("SavedByUsers")
+                        .HasForeignKey("OpportunityId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("FreelanceRadar.Models.User", "User")
+                        .WithMany("SavedOpportunities")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Opportunity");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("FreelanceRadar.Models.SkillCategory", b =>
                 {
                     b.HasOne("FreelanceRadar.Models.Category", "Category")
@@ -2341,6 +2389,8 @@ namespace FreelanceRadar.Migrations
             modelBuilder.Entity("FreelanceRadar.Models.Opportunity", b =>
                 {
                     b.Navigation("OpportunitySkills");
+
+                    b.Navigation("SavedByUsers");
                 });
 
             modelBuilder.Entity("FreelanceRadar.Models.Platform", b =>
@@ -2381,6 +2431,8 @@ namespace FreelanceRadar.Migrations
                     b.Navigation("Profile");
 
                     b.Navigation("RefreshTokens");
+
+                    b.Navigation("SavedOpportunities");
 
                     b.Navigation("UserCategories");
 

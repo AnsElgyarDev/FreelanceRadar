@@ -28,4 +28,5 @@ public class Opportunity : IAuditable
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 
     public ICollection<OpportunitySkill> OpportunitySkills { get; set; } = new List<OpportunitySkill>();
+    public ICollection<SavedOpportunity> SavedByUsers { get; set; } = new List<SavedOpportunity>();
 }
