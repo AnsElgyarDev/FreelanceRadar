@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace FreelanceRadar.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261129083325_AddOpportunities")]
+    [Migration("20261129084445_AddOpportunities")]
     partial class AddOpportunities
     {
         /// <inheritdoc />
@@ -233,47 +233,47 @@ namespace FreelanceRadar.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2026, 11, 29, 8, 33, 24, 202, DateTimeKind.Utc).AddTicks(8096),
+                            CreatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
                             DisplayName = "Northwind Demo",
                             ExternalClientId = "demo-client-1",
                             PlatformId = 1,
-                            UpdatedAt = new DateTime(2026, 11, 29, 8, 33, 24, 202, DateTimeKind.Utc).AddTicks(8100)
+                            UpdatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc)
                         },
                         new
                         {
                             Id = 2,
-                            CreatedAt = new DateTime(2026, 11, 29, 8, 33, 24, 202, DateTimeKind.Utc).AddTicks(9963),
+                            CreatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
                             DisplayName = "Contoso Sample",
                             ExternalClientId = "demo-client-2",
                             PlatformId = 2,
-                            UpdatedAt = new DateTime(2026, 11, 29, 8, 33, 24, 202, DateTimeKind.Utc).AddTicks(9965)
+                            UpdatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc)
                         },
                         new
                         {
                             Id = 3,
-                            CreatedAt = new DateTime(2026, 11, 29, 8, 33, 24, 202, DateTimeKind.Utc).AddTicks(9977),
+                            CreatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
                             DisplayName = "Dar Alamal Demo",
                             ExternalClientId = "demo-client-3",
                             PlatformId = 3,
-                            UpdatedAt = new DateTime(2026, 11, 29, 8, 33, 24, 202, DateTimeKind.Utc).AddTicks(9977)
+                            UpdatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc)
                         },
                         new
                         {
                             Id = 4,
-                            CreatedAt = new DateTime(2026, 11, 29, 8, 33, 24, 202, DateTimeKind.Utc).AddTicks(9979),
+                            CreatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
                             DisplayName = "Future Labs Demo",
                             ExternalClientId = "demo-client-4",
                             PlatformId = 4,
-                            UpdatedAt = new DateTime(2026, 11, 29, 8, 33, 24, 202, DateTimeKind.Utc).AddTicks(9979)
+                            UpdatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc)
                         },
                         new
                         {
                             Id = 5,
-                            CreatedAt = new DateTime(2026, 11, 29, 8, 33, 24, 203, DateTimeKind.Utc).AddTicks(1),
+                            CreatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
                             DisplayName = "Khamsat Demo",
                             ExternalClientId = "demo-client-5",
                             PlatformId = 5,
-                            UpdatedAt = new DateTime(2026, 11, 29, 8, 33, 24, 203, DateTimeKind.Utc).AddTicks(1)
+                            UpdatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc)
                         });
                 });
 
@@ -713,7 +713,7 @@ namespace FreelanceRadar.Migrations
                             CategoryId = 3,
                             ClientId = 1,
                             CollectedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
-                            CreatedAt = new DateTime(2026, 11, 29, 8, 33, 24, 204, DateTimeKind.Utc).AddTicks(7483),
+                            CreatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
                             Currency = "USD",
                             DataStatus = "Available",
                             Description = "Demo project: Build ASP.NET Core API. This synthetic listing is for P1 UI and backend testing.",
@@ -725,7 +725,7 @@ namespace FreelanceRadar.Migrations
                             PublishedAt = new DateTime(2026, 11, 20, 12, 0, 0, 0, DateTimeKind.Utc),
                             SourceType = "Demo",
                             Title = "Build ASP.NET Core API",
-                            UpdatedAt = new DateTime(2026, 11, 29, 8, 33, 24, 204, DateTimeKind.Utc).AddTicks(7483)
+                            UpdatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc)
                         },
                         new
                         {
@@ -736,7 +736,7 @@ namespace FreelanceRadar.Migrations
                             CategoryId = 1,
                             ClientId = 2,
                             CollectedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
-                            CreatedAt = new DateTime(2026, 11, 29, 8, 33, 24, 205, DateTimeKind.Utc).AddTicks(6963),
+                            CreatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
                             Currency = "USD",
                             DataStatus = "Available",
                             Description = "Demo project: React Dashboard Redesign. This synthetic listing is for P1 UI and backend testing.",
@@ -748,7 +748,7 @@ namespace FreelanceRadar.Migrations
                             PublishedAt = new DateTime(2026, 11, 21, 12, 0, 0, 0, DateTimeKind.Utc),
                             SourceType = "Demo",
                             Title = "React Dashboard Redesign",
-                            UpdatedAt = new DateTime(2026, 11, 29, 8, 33, 24, 205, DateTimeKind.Utc).AddTicks(6963)
+                            UpdatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc)
                         },
                         new
                         {
@@ -759,7 +759,7 @@ namespace FreelanceRadar.Migrations
                             CategoryId = 1,
                             ClientId = 3,
                             CollectedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
-                            CreatedAt = new DateTime(2026, 11, 29, 8, 33, 24, 205, DateTimeKind.Utc).AddTicks(6991),
+                            CreatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
                             Currency = "USD",
                             DataStatus = "Available",
                             Description = "Demo project: WordPress Business Website. This synthetic listing is for P1 UI and backend testing.",
@@ -771,7 +771,7 @@ namespace FreelanceRadar.Migrations
                             PublishedAt = new DateTime(2026, 11, 22, 12, 0, 0, 0, DateTimeKind.Utc),
                             SourceType = "Demo",
                             Title = "WordPress Business Website",
-                            UpdatedAt = new DateTime(2026, 11, 29, 8, 33, 24, 205, DateTimeKind.Utc).AddTicks(6991)
+                            UpdatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc)
                         },
                         new
                         {
@@ -782,7 +782,7 @@ namespace FreelanceRadar.Migrations
                             CategoryId = 4,
                             ClientId = 4,
                             CollectedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
-                            CreatedAt = new DateTime(2026, 11, 29, 8, 33, 24, 205, DateTimeKind.Utc).AddTicks(6996),
+                            CreatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
                             Currency = "USD",
                             DataStatus = "Available",
                             Description = "Demo project: Python Data Analysis Report. This synthetic listing is for P1 UI and backend testing.",
@@ -794,7 +794,7 @@ namespace FreelanceRadar.Migrations
                             PublishedAt = new DateTime(2026, 11, 23, 12, 0, 0, 0, DateTimeKind.Utc),
                             SourceType = "Demo",
                             Title = "Python Data Analysis Report",
-                            UpdatedAt = new DateTime(2026, 11, 29, 8, 33, 24, 205, DateTimeKind.Utc).AddTicks(6996)
+                            UpdatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc)
                         },
                         new
                         {
@@ -805,7 +805,7 @@ namespace FreelanceRadar.Migrations
                             CategoryId = 5,
                             ClientId = 5,
                             CollectedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
-                            CreatedAt = new DateTime(2026, 11, 29, 8, 33, 24, 205, DateTimeKind.Utc).AddTicks(6999),
+                            CreatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
                             Currency = "USD",
                             DataStatus = "Available",
                             Description = "Demo project: UI/UX Landing Page Concept. This synthetic listing is for P1 UI and backend testing.",
@@ -817,7 +817,7 @@ namespace FreelanceRadar.Migrations
                             PublishedAt = new DateTime(2026, 11, 24, 12, 0, 0, 0, DateTimeKind.Utc),
                             SourceType = "Demo",
                             Title = "UI/UX Landing Page Concept",
-                            UpdatedAt = new DateTime(2026, 11, 29, 8, 33, 24, 205, DateTimeKind.Utc).AddTicks(7000)
+                            UpdatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc)
                         },
                         new
                         {
@@ -828,7 +828,7 @@ namespace FreelanceRadar.Migrations
                             CategoryId = 6,
                             ClientId = 2,
                             CollectedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
-                            CreatedAt = new DateTime(2026, 11, 29, 8, 33, 24, 205, DateTimeKind.Utc).AddTicks(7002),
+                            CreatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
                             Currency = "USD",
                             DataStatus = "Available",
                             Description = "Demo project: Azure Deployment Automation. This synthetic listing is for P1 UI and backend testing.",
@@ -840,7 +840,7 @@ namespace FreelanceRadar.Migrations
                             PublishedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc),
                             SourceType = "Demo",
                             Title = "Azure Deployment Automation",
-                            UpdatedAt = new DateTime(2026, 11, 29, 8, 33, 24, 205, DateTimeKind.Utc).AddTicks(7002)
+                            UpdatedAt = new DateTime(2026, 11, 25, 12, 0, 0, 0, DateTimeKind.Utc)
                         });
                 });
 

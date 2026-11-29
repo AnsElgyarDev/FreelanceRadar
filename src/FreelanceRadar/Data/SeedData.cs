@@ -131,6 +131,8 @@ public static class SeedData
         })
         .ToArray();
 
+    private static readonly DateTime SeedTimestamp = new(2026, 11, 25, 12, 0, 0, DateTimeKind.Utc);
+
     private static readonly (int Id, int PlatformId, string Name)[] ClientDefs =
     [
         (1, 1, "Northwind Demo"),
@@ -146,7 +148,9 @@ public static class SeedData
             Id = c.Id,
             PlatformId = c.PlatformId,
             ExternalClientId = $"demo-client-{c.Id}",
-            DisplayName = c.Name
+            DisplayName = c.Name,
+            CreatedAt = SeedTimestamp,
+            UpdatedAt = SeedTimestamp
         })
         .ToArray();
 
@@ -177,11 +181,13 @@ public static class SeedData
             Currency = "USD",
             ExperienceLevel = o.Level,
             PublishedAt = new DateTime(2026, 11, 20, 12, 0, 0, DateTimeKind.Utc).AddDays(o.Id - 1),
-            CollectedAt = new DateTime(2026, 11, 25, 12, 0, 0, DateTimeKind.Utc),
-            LastUpdatedAt = new DateTime(2026, 11, 25, 12, 0, 0, DateTimeKind.Utc),
+            CollectedAt = SeedTimestamp,
+            LastUpdatedAt = SeedTimestamp,
             SourceType = OpportunitySourceType.Demo,
             DataStatus = OpportunityDataStatus.Available,
-            IsActive = true
+            IsActive = true,
+            CreatedAt = SeedTimestamp,
+            UpdatedAt = SeedTimestamp
         })
         .ToArray();
 
