@@ -39,9 +39,7 @@ public static class UserPreferenceEndpoints
 
         var preference = await db.UserPreferences.AsNoTracking()
             .FirstOrDefaultAsync(p => p.UserId == userId);
-        return preference is null
-            ? Results.Problem(statusCode: StatusCodes.Status404NotFound, title: "Preferences not found.")
-            : Results.Ok(ToResponse(preference));
+        return Results.Ok(ToResponse(preference ?? new UserPreference()));
     }
 
     private static async Task<IResult> Update(
