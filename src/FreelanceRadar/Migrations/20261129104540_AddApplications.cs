@@ -21,6 +21,7 @@ namespace FreelanceRadar.Migrations
                     OpportunityId = table.Column<int>(type: "int", nullable: true),
                     PlatformId = table.Column<int>(type: "int", nullable: true),
                     ProjectTitleSnapshot = table.Column<string>(type: "nvarchar(300)", maxLength: 300, nullable: false),
+                    ProjectDescriptionSnapshot = table.Column<string>(type: "nvarchar(max)", maxLength: 10000, nullable: true),
                     ProjectUrl = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true),
                     BudgetMinSnapshot = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: true),
                     BudgetMaxSnapshot = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: true),

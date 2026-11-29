@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace FreelanceRadar.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261129104331_AddApplications")]
+    [Migration("20261129104540_AddApplications")]
     partial class AddApplications
     {
         /// <inheritdoc />
@@ -69,6 +69,10 @@ namespace FreelanceRadar.Migrations
 
                     b.Property<int?>("PlatformId")
                         .HasColumnType("int");
+
+                    b.Property<string>("ProjectDescriptionSnapshot")
+                        .HasMaxLength(10000)
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ProjectTitleSnapshot")
                         .IsRequired()

@@ -10,6 +10,7 @@ public class Application : IAuditable
     public int? PlatformId { get; set; }
     public Platform? Platform { get; set; }
     public string ProjectTitleSnapshot { get; set; } = string.Empty;
+    public string? ProjectDescriptionSnapshot { get; set; }
     public string? ProjectUrl { get; set; }
     public decimal? BudgetMinSnapshot { get; set; }
     public decimal? BudgetMaxSnapshot { get; set; }

@@ -67,6 +67,10 @@ namespace FreelanceRadar.Migrations
                     b.Property<int?>("PlatformId")
                         .HasColumnType("int");
 
+                    b.Property<string>("ProjectDescriptionSnapshot")
+                        .HasMaxLength(10000)
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("ProjectTitleSnapshot")
                         .IsRequired()
                         .HasMaxLength(300)

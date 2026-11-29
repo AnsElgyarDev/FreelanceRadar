@@ -26,6 +26,7 @@ public class ApplicationConfiguration : IEntityTypeConfiguration<Application>
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.Property(a => a.ProjectTitleSnapshot).IsRequired().HasMaxLength(300);
+        builder.Property(a => a.ProjectDescriptionSnapshot).HasMaxLength(10000);
         builder.Property(a => a.ProjectUrl).HasMaxLength(500);
         builder.Property(a => a.BudgetMinSnapshot).HasPrecision(18, 2);
         builder.Property(a => a.BudgetMaxSnapshot).HasPrecision(18, 2);
