@@ -2124,6 +2124,61 @@ namespace FreelanceRadar.Migrations
                     b.ToTable("UserPlatformConnections");
                 });
 
+            modelBuilder.Entity("FreelanceRadar.Models.UserPreference", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("ApplicationStatusUpdates")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("ImportantPlatformUpdates")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<bool>("NewInvitations")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("NewMatchingOpportunities")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("PreferredBudgetType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<bool>("Reminders")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("StrongMatches")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Theme")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.ToTable("UserPreferences");
+                });
+
             modelBuilder.Entity("FreelanceRadar.Models.UserProfessionalTrack", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -2455,6 +2510,17 @@ namespace FreelanceRadar.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("FreelanceRadar.Models.UserPreference", b =>
+                {
+                    b.HasOne("FreelanceRadar.Models.User", "User")
+                        .WithOne("Preferences")
+                        .HasForeignKey("FreelanceRadar.Models.UserPreference", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("FreelanceRadar.Models.UserProfessionalTrack", b =>
                 {
                     b.HasOne("FreelanceRadar.Models.ProfessionalTrack", "ProfessionalTrack")
@@ -2553,6 +2619,8 @@ namespace FreelanceRadar.Migrations
                     b.Navigation("PlatformConnections");
 
                     b.Navigation("Portfolios");
+
+                    b.Navigation("Preferences");
 
                     b.Navigation("Profile");
 

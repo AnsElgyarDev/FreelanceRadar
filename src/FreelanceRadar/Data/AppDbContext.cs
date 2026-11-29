@@ -35,6 +35,7 @@ public class AppDbContext : DbContext
     public DbSet<OpportunitySkill> OpportunitySkills => Set<OpportunitySkill>();
     public DbSet<SavedOpportunity> SavedOpportunities => Set<SavedOpportunity>();
     public DbSet<Application> Applications => Set<Application>();
+    public DbSet<UserPreference> UserPreferences => Set<UserPreference>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

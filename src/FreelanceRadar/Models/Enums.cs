@@ -33,3 +33,7 @@ public enum ApplicationStatus { UnderReview, Accepted, Rejected }
 public enum ApplicationSourceType { SubmittedThroughFreelanceRadar, ExternalManualEntry, AuthorizedPlatformIntegration }
 
 public enum ApplicationStatusSource { Manual, AuthorizedPlatformSync }
+
+public enum PreferenceTheme { Light, Dark, System }
+
+public enum PreferenceLanguage { English, Arabic }
