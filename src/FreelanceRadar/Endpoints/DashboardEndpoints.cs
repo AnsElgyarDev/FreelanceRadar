@@ -112,18 +112,7 @@ public static class DashboardEndpoints
 
         var preference = await db.UserPreferences.AsNoTracking()
             .Where(p => p.UserId == userId)
-            .Select(p => new UserPreferenceResponse(
-                p.Language.ToString(),
-                p.Theme.ToString(),
-                p.PreferredBudgetType.ToString(),
-                p.NewMatchingOpportunities,
-                p.StrongMatches,
-                p.ApplicationStatusUpdates,
-                p.NewInvitations,
-                p.ImportantPlatformUpdates,
-                p.Reminders,
-                p.UpdatedAt))
-            .FirstOrDefaultAsync();
+            .FirstOrDefaultAsync() ?? new UserPreference();
 
         return Results.Ok(new DashboardResponse(
             new DashboardUser(firstName, lastName, profilePhotoUrl, completion),
@@ -131,8 +120,20 @@ public static class DashboardEndpoints
             recommendedOpportunities,
             savedOpportunitiesCount,
             applicationCounts,
-            preference));
+            ToPreferenceResponse(preference)));
     }
+
+    private static UserPreferenceResponse ToPreferenceResponse(UserPreference preference) => new(
+        preference.Language.ToString(),
+        preference.Theme.ToString(),
+        preference.PreferredBudgetType.ToString(),
+        preference.NewMatchingOpportunities,
+        preference.StrongMatches,
+        preference.ApplicationStatusUpdates,
+        preference.NewInvitations,
+        preference.ImportantPlatformUpdates,
+        preference.Reminders,
+        preference.UpdatedAt);
 
     private static (string? FirstName, string? LastName) SplitName(string? fullName)
     {
