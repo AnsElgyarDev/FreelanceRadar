@@ -67,6 +67,7 @@ api.MapPlatformEndpoints();
 api.MapOpportunityEndpoints();
 api.MapSavedOpportunityEndpoints();
 api.MapApplicationEndpoints();
+api.MapUserPreferenceEndpoints();
 api.MapProfileEndpoints();
 api.MapExperienceEndpoints();
 api.MapPortfolioEndpoints();
