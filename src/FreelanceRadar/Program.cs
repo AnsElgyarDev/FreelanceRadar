@@ -6,6 +6,7 @@ using FreelanceRadar.Helpers;
 using FreelanceRadar.Middlewares;
 using FreelanceRadar.Models;
 using FreelanceRadar.Services;
+using FreelanceRadar.Services.Ai;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -34,6 +35,25 @@ builder.Services.AddSingleton<IEncryptionService, EncryptionService>();
 
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<ITokenService, TokenService>();
+
+builder.Services.AddOptions<AiProviderOptions>()
+    .Bind(builder.Configuration.GetSection(AiProviderOptions.SectionName))
+    .Validate(options =>
+        !options.Enabled ||
+        (!string.IsNullOrWhiteSpace(options.Endpoint) && !string.IsNullOrWhiteSpace(options.ApiKey)),
+        "AiProvider settings require Endpoint and ApiKey when Enabled is true. Set secrets using user-secrets or environment variables.")
+    .Validate(options => options.TimeoutSeconds is >= 1 and <= 300,
+        "AiProvider:TimeoutSeconds must be between 1 and 300.")
+    .Validate(options => options.MaxInputCharacters is >= 1 and <= 100_000,
+        "AiProvider:MaxInputCharacters must be between 1 and 100000.")
+    .Validate(options => options.MaxOutputCharacters is >= 1 and <= 100_000,
+        "AiProvider:MaxOutputCharacters must be between 1 and 100000.")
+    .Validate(options => options.MaxRetries is >= 0 and <= 5,
+        "AiProvider:MaxRetries must be between 0 and 5.")
+    .Validate(options => options.MaxRequestsPerMinute is >= 1 and <= 1_000,
+        "AiProvider:MaxRequestsPerMinute must be between 1 and 1000.")
+    .ValidateOnStart();
+builder.Services.AddSingleton<IAiProvider, UnavailableAiProvider>();
 
 var app = builder.Build();
 

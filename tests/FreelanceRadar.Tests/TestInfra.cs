@@ -133,7 +133,13 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         using var scope = Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         var id = Guid.NewGuid();
-        db.Users.Add(new User { Id = id, Email = $"{id:N}@test.com", PasswordHash = "x", IsActive = active });
+        db.Users.Add(new User
+        {
+            Id = id,
+            Email = $"{id:N}@test.com",
+            PasswordHash = "x",
+            AccountStatus = active ? AccountStatus.Active : AccountStatus.Suspended
+        });
         await db.SaveChangesAsync();
         return id;
     }
