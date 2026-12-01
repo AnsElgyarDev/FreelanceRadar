@@ -20,10 +20,23 @@ public sealed class OpportunityIntelligenceService : IOpportunityIntelligenceSer
         _provider = provider;
     }
 
-    public async Task<OpportunityIntelligenceResponse?> GetForUserAsync(
+    public Task<OpportunityIntelligenceResponse?> GetDeterministicForUserAsync(
         Guid userId,
         int opportunityId,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken) =>
+        GetAsync(userId, opportunityId, cancellationToken, false);
+
+    public Task<OpportunityIntelligenceResponse?> GetForUserAsync(
+        Guid userId,
+        int opportunityId,
+        CancellationToken cancellationToken) =>
+        GetAsync(userId, opportunityId, cancellationToken, true);
+
+    private async Task<OpportunityIntelligenceResponse?> GetAsync(
+        Guid userId,
+        int opportunityId,
+        CancellationToken cancellationToken,
+        bool useProvider)
     {
         var opportunity = await _db.Opportunities.AsNoTracking()
             .Include(o => o.Client)
@@ -81,21 +94,24 @@ public sealed class OpportunityIntelligenceService : IOpportunityIntelligenceSer
             : $"The opportunity analysis is incomplete; missing factors: {string.Join(", ", calculated.MissingFactors)}.";
 
         var aiStatus = "DeterministicOnly";
-        var providerRequest = new AiProviderRequest(
-            "Write a short neutral explanation of this opportunity analysis. " +
-            "Do not assign a score, invent evidence, or make a winning probability claim. " +
-            summary,
-            500);
+        if (useProvider)
+        {
+            var providerRequest = new AiProviderRequest(
+                "Write a short neutral explanation of this opportunity analysis. " +
+                "Do not assign a score, invent evidence, or make a winning probability claim. " +
+                summary,
+                500);
 
-        var providerResult = await _provider.GenerateAsync(providerRequest, cancellationToken);
-        if (providerResult.IsSuccess && !string.IsNullOrWhiteSpace(providerResult.Content))
-        {
-            summary = providerResult.Content;
-            aiStatus = "Generated";
-        }
-        else if (providerResult.Failure is { } failure)
-        {
-            aiStatus = failure.ToString();
+            var providerResult = await _provider.GenerateAsync(providerRequest, cancellationToken);
+            if (providerResult.IsSuccess && !string.IsNullOrWhiteSpace(providerResult.Content))
+            {
+                summary = providerResult.Content;
+                aiStatus = "Generated";
+            }
+            else if (providerResult.Failure is { } failure)
+            {
+                aiStatus = failure.ToString();
+            }
         }
 
         return new OpportunityIntelligenceResponse(

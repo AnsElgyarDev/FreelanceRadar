@@ -8,4 +8,9 @@ public interface IOpportunityIntelligenceService
         Guid userId,
         int opportunityId,
         CancellationToken cancellationToken);
+
+    Task<OpportunityIntelligenceResponse?> GetDeterministicForUserAsync(
+        Guid userId,
+        int opportunityId,
+        CancellationToken cancellationToken);
 }
