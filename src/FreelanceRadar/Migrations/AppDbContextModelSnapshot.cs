@@ -121,6 +121,79 @@ namespace FreelanceRadar.Migrations
                         });
                 });
 
+            modelBuilder.Entity("FreelanceRadar.Models.AssistantConversation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "UpdatedAt");
+
+                    b.ToTable("AssistantConversations");
+                });
+
+            modelBuilder.Entity("FreelanceRadar.Models.AssistantMessage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(10000)
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("ConversationId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("RelatedOpportunityId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RelatedProposalId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RelatedOpportunityId");
+
+                    b.HasIndex("RelatedProposalId");
+
+                    b.HasIndex("ConversationId", "CreatedAt", "Id");
+
+                    b.ToTable("AssistantMessages");
+                });
+
             modelBuilder.Entity("FreelanceRadar.Models.Category", b =>
                 {
                     b.Property<int>("Id")
@@ -2396,6 +2469,42 @@ namespace FreelanceRadar.Migrations
                     b.Navigation("Platform");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("FreelanceRadar.Models.AssistantConversation", b =>
+                {
+                    b.HasOne("FreelanceRadar.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("FreelanceRadar.Models.AssistantMessage", b =>
+                {
+                    b.HasOne("FreelanceRadar.Models.AssistantConversation", "Conversation")
+                        .WithMany()
+                        .HasForeignKey("ConversationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("FreelanceRadar.Models.Opportunity", "RelatedOpportunity")
+                        .WithMany()
+                        .HasForeignKey("RelatedOpportunityId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("FreelanceRadar.Models.Proposal", "RelatedProposal")
+                        .WithMany()
+                        .HasForeignKey("RelatedProposalId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Conversation");
+
+                    b.Navigation("RelatedOpportunity");
+
+                    b.Navigation("RelatedProposal");
                 });
 
             modelBuilder.Entity("FreelanceRadar.Models.Certification", b =>

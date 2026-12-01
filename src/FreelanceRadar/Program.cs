@@ -58,6 +58,7 @@ builder.Services.AddScoped<IProfessionalContextService, ProfessionalContextServi
 builder.Services.AddScoped<IOpportunityIntelligenceService, OpportunityIntelligenceService>();
 builder.Services.AddScoped<IPrioritizationService, PrioritizationService>();
 builder.Services.AddScoped<IProposalService, ProposalService>();
+builder.Services.AddScoped<IAssistantService, AssistantService>();
 
 var app = builder.Build();
 
@@ -96,6 +97,7 @@ api.MapMatchingEndpoints();
 api.MapIntelligenceEndpoints();
 api.MapPrioritizationEndpoints();
 api.MapProposalEndpoints();
+api.MapAssistantEndpoints();
 api.MapDashboardEndpoints();
 api.MapProfileEndpoints();
 api.MapExperienceEndpoints();

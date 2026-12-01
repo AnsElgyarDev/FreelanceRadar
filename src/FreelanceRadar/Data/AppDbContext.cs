@@ -39,6 +39,8 @@ public class AppDbContext : DbContext
     public DbSet<MatchResult> MatchResults => Set<MatchResult>();
     public DbSet<ProposalGeneration> ProposalGenerations => Set<ProposalGeneration>();
     public DbSet<Proposal> Proposals => Set<Proposal>();
+    public DbSet<AssistantConversation> AssistantConversations => Set<AssistantConversation>();
+    public DbSet<AssistantMessage> AssistantMessages => Set<AssistantMessage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
