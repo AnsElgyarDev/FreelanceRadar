@@ -37,6 +37,8 @@ public class AppDbContext : DbContext
     public DbSet<Application> Applications => Set<Application>();
     public DbSet<UserPreference> UserPreferences => Set<UserPreference>();
     public DbSet<MatchResult> MatchResults => Set<MatchResult>();
+    public DbSet<ProposalGeneration> ProposalGenerations => Set<ProposalGeneration>();
+    public DbSet<Proposal> Proposals => Set<Proposal>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

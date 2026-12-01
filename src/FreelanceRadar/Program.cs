@@ -57,6 +57,7 @@ builder.Services.AddSingleton<IAiProvider, UnavailableAiProvider>();
 builder.Services.AddScoped<IProfessionalContextService, ProfessionalContextService>();
 builder.Services.AddScoped<IOpportunityIntelligenceService, OpportunityIntelligenceService>();
 builder.Services.AddScoped<IPrioritizationService, PrioritizationService>();
+builder.Services.AddScoped<IProposalService, ProposalService>();
 
 var app = builder.Build();
 
@@ -94,6 +95,7 @@ api.MapUserPreferenceEndpoints();
 api.MapMatchingEndpoints();
 api.MapIntelligenceEndpoints();
 api.MapPrioritizationEndpoints();
+api.MapProposalEndpoints();
 api.MapDashboardEndpoints();
 api.MapProfileEndpoints();
 api.MapExperienceEndpoints();
