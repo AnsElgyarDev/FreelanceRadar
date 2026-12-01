@@ -54,6 +54,7 @@ builder.Services.AddOptions<AiProviderOptions>()
         "AiProvider:MaxRequestsPerMinute must be between 1 and 1000.")
     .ValidateOnStart();
 builder.Services.AddSingleton<IAiProvider, UnavailableAiProvider>();
+builder.Services.AddScoped<IProfessionalContextService, ProfessionalContextService>();
 
 var app = builder.Build();
 
