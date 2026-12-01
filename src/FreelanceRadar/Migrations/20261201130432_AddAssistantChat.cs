@@ -67,7 +67,7 @@ namespace FreelanceRadar.Migrations
                         column: x => x.RelatedProposalId,
                         principalTable: "Proposals",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.SetNull);
+                        onDelete: ReferentialAction.NoAction);
                 });
 
             migrationBuilder.CreateIndex(

@@ -2584,7 +2584,7 @@ namespace FreelanceRadar.Migrations
                     b.HasOne("FreelanceRadar.Models.User", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
 
                     b.Navigation("Generation");

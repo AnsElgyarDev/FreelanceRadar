@@ -66,6 +66,8 @@ Provider availability and provider output are checked before proposal persistenc
 
 Proposal.OpportunityId and ProposalGeneration.OpportunityId use the same delete behavior as Application.OpportunityId: on deleting an Opportunity, set the foreign key to null with DeleteBehavior.SetNull. ApplicationConfiguration.cs and [Application.cs](/D:/FreelanceRadar/src/FreelanceRadar/Models/Application.cs:20) confirm this existing convention.
 
+SQL Server verification found and resolved an earlier multiple-cascade-path issue for Proposal.UserId. Every Proposal always has a required GenerationId, and ProposalGeneration.UserId cascades from the user, so Proposal.UserId is now DeleteBehavior.NoAction while ProposalGeneration.UserId remains DeleteBehavior.Cascade. This was verified by applying all migrations to a throwaway SQL Server Express database and deleting a user: User, ProposalGenerations, Proposals, Conversations and Messages were removed while the Opportunity remained.
+
 ## Submitted proposal snapshot
 
 The exact existing property is [SubmittedProposalSnapshot](/D:/FreelanceRadar/src/FreelanceRadar/Models/Application.cs:20).

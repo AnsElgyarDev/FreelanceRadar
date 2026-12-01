@@ -13,7 +13,7 @@ public class AssistantMessageConfiguration : IEntityTypeConfiguration<AssistantM
         builder.Property(m => m.Role).IsRequired().HasConversion<string>().HasMaxLength(20);
         builder.Property(m => m.Content).IsRequired().HasMaxLength(10000);
         builder.HasOne(m => m.RelatedOpportunity).WithMany().HasForeignKey(m => m.RelatedOpportunityId).OnDelete(DeleteBehavior.SetNull);
-        builder.HasOne(m => m.RelatedProposal).WithMany().HasForeignKey(m => m.RelatedProposalId).OnDelete(DeleteBehavior.SetNull);
+        builder.HasOne(m => m.RelatedProposal).WithMany().HasForeignKey(m => m.RelatedProposalId).OnDelete(DeleteBehavior.NoAction);
         builder.HasIndex(m => new { m.ConversationId, m.CreatedAt, m.Id });
     }
 }

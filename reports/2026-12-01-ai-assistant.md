@@ -74,9 +74,9 @@ Generated SQL Server migration behavior:
 - User to AssistantConversation: Cascade. The migration generated FK_AssistantConversations_Users_UserId ON DELETE CASCADE.
 - AssistantConversation to AssistantMessage: Cascade. The migration generated FK_AssistantMessages_AssistantConversations_ConversationId ON DELETE CASCADE.
 - Opportunity to AssistantMessage: SetNull. The migration generated FK_AssistantMessages_Opportunities_RelatedOpportunityId ON DELETE SET NULL.
-- Proposal to AssistantMessage: SetNull. The migration generated FK_AssistantMessages_Proposals_RelatedProposalId ON DELETE SET NULL.
+- Proposal to AssistantMessage: NoAction. The migration generated FK_AssistantMessages_Proposals_RelatedProposalId ON DELETE NO ACTION.
 
-SetNull avoids the SQL Server multiple-cascade-path risk involving User -> Proposal -> AssistantMessage and User -> Conversation -> AssistantMessage.
+The original SetNull proposal relation failed real SQL Server migration verification with Error 1785 because it could create multiple cascade paths. The smallest change was changing only the proposal relation to NoAction. Deleting a proposal with a referenced assistant message is therefore blocked by SQL Server until application code clears or deletes those message references. Deleting an opportunity leaves its messages intact and sets RelatedOpportunityId to null. All migrations were applied cleanly to a throwaway SQL Server Express database; delete scenarios were also executed there.
 
 The SQL script also confirmed the exact ON DELETE clauses. The migration was generated and inspected; an in-memory test alone was not used to choose it.
 

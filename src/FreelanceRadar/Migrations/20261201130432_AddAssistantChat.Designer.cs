@@ -2501,7 +2501,7 @@ namespace FreelanceRadar.Migrations
                     b.HasOne("FreelanceRadar.Models.Proposal", "RelatedProposal")
                         .WithMany()
                         .HasForeignKey("RelatedProposalId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.Navigation("Conversation");
 
