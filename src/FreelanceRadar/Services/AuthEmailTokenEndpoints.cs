@@ -27,7 +27,7 @@ public static class AuthTokenEndpoints
         group.MapPost("/forgot-password", ForgotPassword);
         group.MapPost("/reset-password", ResetPassword);
         group.MapPost("/refresh", Refresh);
-        group.MapPost("/logout", Logout);
+        group.MapPost("/logout", Logout).RequireAuthorization(Policies.AuthenticatedUser);
     }
 
     public static async Task<(string Raw, DateTime ExpiresAt)> CreateRefreshTokenAsync(
