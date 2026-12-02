@@ -112,6 +112,48 @@ CREATE TABLE Applications (Id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, UserId
     }
 
     [Fact]
+    public async Task Generate_IncludesRequiredSkillNamesInProviderPrompt()
+    {
+        var (db, service, provider) = await CreateAsync();
+        var userId = Guid.NewGuid();
+        db.Users.Add(new User { Id = userId, Email = "test@test.com", PasswordHash = "x" });
+        db.Opportunities.Add(new Opportunity { Id = 1, Title = "Test", Description = "Test project", IsActive = true, BudgetType = OpportunityBudgetType.Fixed });
+        db.Skills.AddRange(
+            new Skill { Id = 1, Name = "React Native", NormalizedName = "react native" },
+            new Skill { Id = 2, Name = "Optional skill", NormalizedName = "optional skill" });
+        db.OpportunitySkills.AddRange(
+            new OpportunitySkill { OpportunityId = 1, SkillId = 1, IsRequired = true },
+            new OpportunitySkill { OpportunityId = 1, SkillId = 2, IsRequired = false });
+        await db.SaveChangesAsync();
+
+        provider.EnqueueJson("proposals");
+        var generated = await service.GenerateAsync(userId,
+            new ProposalGenerateRequest(1, null, null, null, null), CancellationToken.None);
+
+        Assert.NotNull(generated);
+        Assert.Contains("React Native", provider.Prompts.Single());
+        Assert.DoesNotContain("Optional skill", provider.Prompts.Single());
+    }
+
+    [Fact]
+    public async Task Generate_WithNoRequiredSkillsStillProducesProposals()
+    {
+        var (db, service, provider) = await CreateAsync();
+        var userId = Guid.NewGuid();
+        db.Users.Add(new User { Id = userId, Email = "test@test.com", PasswordHash = "x" });
+        db.Opportunities.Add(new Opportunity { Id = 1, Title = "Test", Description = "Test project", IsActive = true, BudgetType = OpportunityBudgetType.Fixed });
+        await db.SaveChangesAsync();
+
+        provider.EnqueueJson("proposals");
+        var generated = await service.GenerateAsync(userId,
+            new ProposalGenerateRequest(1, null, null, null, null), CancellationToken.None);
+
+        Assert.NotNull(generated);
+        Assert.Equal(3, generated.Proposals.Count);
+        Assert.Contains("\"RequiredSkills\":[]", provider.Prompts.Single());
+    }
+
+    [Fact]
     public async Task Edit_PreservesGeneratedOriginal()
     {
         var (db, service, provider) = await CreateAsync();
