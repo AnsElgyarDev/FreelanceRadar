@@ -43,6 +43,7 @@ public static class DashboardEndpoints
         var (firstName, lastName) = SplitName(profile?.FullName);
 
         var skillCount = await db.UserSkills.CountAsync(s => s.UserId == userId);
+        var hasCv = await db.CvFiles.AnyAsync(cv => cv.UserId == userId);
         var experienceCount = await db.Experiences.CountAsync(e => e.UserId == userId);
         var portfolioCount = await db.Portfolios.CountAsync(p => p.UserId == userId);
         var educationCount = await db.Educations.CountAsync(e => e.UserId == userId);
@@ -52,6 +53,7 @@ public static class DashboardEndpoints
             : ProfileCompletion.Calculate(
                 profile,
                 skillCount,
+                hasCv,
                 experienceCount,
                 portfolioCount,
                 educationCount,

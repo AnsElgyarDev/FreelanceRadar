@@ -11,14 +11,14 @@ public static class ProfileCompletion
     public const int CompletedThreshold = 80;
 
     public static ProfileCompletionResult Calculate(
-        FreelancerProfile p, int skillCount, int experienceCount, int portfolioCount,
+        FreelancerProfile p, int skillCount, bool hasCv, int experienceCount, int portfolioCount,
         int educationCount, int certificationCount)
     {
         var personal = !string.IsNullOrWhiteSpace(p.FullName)
                     && !string.IsNullOrWhiteSpace(p.Headline)
                     && !string.IsNullOrWhiteSpace(p.Country)
                     && !string.IsNullOrWhiteSpace(p.Bio);
-        var skills = skillCount > 0;
+        var skills = skillCount > 0 || hasCv;
         var experience = experienceCount > 0;
         var portfolio = portfolioCount > 0;
         var prefs = p.PreferredBudgetMin is not null || p.PreferredBudgetMax is not null;

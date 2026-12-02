@@ -262,6 +262,7 @@ public static partial class ProfileEndpoints
     {
         var categories = await LoadCategoriesAsync(db, userId);
         var skills = await LoadSkillsAsync(db, userId);
+        var hasCv = await db.CvFiles.AsNoTracking().AnyAsync(cv => cv.UserId == userId);
 
         var experiences = await db.Experiences.AsNoTracking()
             .Where(e => e.UserId == userId)
@@ -308,7 +309,7 @@ public static partial class ProfileEndpoints
             .Select(t => new UserTrackResponse(t.ProfessionalTrackId, t.Name, t.Slug, t.Level.ToString()))
             .ToList();
 
-        var c2 = ProfileCompletion.Calculate(profile, skills.Count, experiences.Count, portfolios.Count, educations.Count, certifications.Count);
+        var c2 = ProfileCompletion.Calculate(profile, skills.Count, hasCv, experiences.Count, portfolios.Count, educations.Count, certifications.Count);
 
         var photoUrl = await db.Users.AsNoTracking().Where(u => u.Id == userId).Select(u => u.ProfilePhotoUrl).FirstOrDefaultAsync();
         

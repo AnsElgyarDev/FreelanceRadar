@@ -84,7 +84,7 @@ public static class AuthEndpoints
         }
 
         await AuthTokenEndpoints.SendVerificationAsync(db, emailSender, config, user);  
-        var completion = ProfileCompletion.Calculate(user.Profile, 0, 0, 0, 0, 0);
+        var completion = ProfileCompletion.Calculate(user.Profile, 0, false, 0, 0, 0, 0);
 
         return Results.Ok(new
         {
