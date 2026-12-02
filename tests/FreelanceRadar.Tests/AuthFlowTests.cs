@@ -8,14 +8,15 @@ public class AuthFlowTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {
     public record TokenResponse(string Token, DateTime ExpiresAt);
 
-    private static readonly object Credentials = new { email = "user@example.com", password = "Passw0rd!123" };
+    private static readonly object Credentials = new { fullName = "Test User", email = "user@example.com", password = "Passw0rd!123" };
 
     private async Task<HttpClient> LoggedInClientAsync()
     {
         var client = factory.CreateClient();
-        await client.PostAsJsonAsync("/auth/register", Credentials);
+        await client.PostAsJsonAsync("/api/auth/register", Credentials);
 
-        var login = await client.PostAsJsonAsync("/auth/login", Credentials);
+        var login = await client.PostAsJsonAsync("/api/auth/login", Credentials);
+        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
         var body = await login.Content.ReadFromJsonAsync<TokenResponse>();
 
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", body!.Token);
@@ -27,7 +28,7 @@ public class AuthFlowTests(ApiFactory factory) : IClassFixture<ApiFactory>
     {
         var client = await LoggedInClientAsync();
 
-        var me = await client.GetAsync("/users/me");
+        var me = await client.GetAsync("/api/users/me");
 
         Assert.Equal(HttpStatusCode.OK, me.StatusCode);
     }
@@ -35,7 +36,7 @@ public class AuthFlowTests(ApiFactory factory) : IClassFixture<ApiFactory>
     [Fact]
     public async Task Me_without_token_returns_401()
     {
-        var response = await factory.CreateClient().GetAsync("/users/me");
+        var response = await factory.CreateClient().GetAsync("/api/users/me");
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -45,7 +46,7 @@ public class AuthFlowTests(ApiFactory factory) : IClassFixture<ApiFactory>
     {
         var client = await LoggedInClientAsync();
 
-        var response = await client.GetAsync("/users");
+        var response = await client.GetAsync("/api/users");
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
