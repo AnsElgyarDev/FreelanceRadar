@@ -40,20 +40,37 @@ builder.Services.AddOptions<AiProviderOptions>()
     .Bind(builder.Configuration.GetSection(AiProviderOptions.SectionName))
     .Validate(options =>
         !options.Enabled ||
-        (!string.IsNullOrWhiteSpace(options.Endpoint) && !string.IsNullOrWhiteSpace(options.ApiKey)),
-        "AiProvider settings require Endpoint and ApiKey when Enabled is true. Set secrets using user-secrets or environment variables.")
+        (!string.IsNullOrWhiteSpace(options.Endpoint) &&
+         Uri.TryCreate(options.Endpoint, UriKind.Absolute, out var endpoint) &&
+         endpoint.Scheme == Uri.UriSchemeHttps &&
+         !string.IsNullOrWhiteSpace(options.ApiKey) &&
+         !string.IsNullOrWhiteSpace(options.Model)),
+        "AiProvider settings require an HTTPS Endpoint, ApiKey, and Model when Enabled is true. Set secrets using user-secrets or environment variables.")
     .Validate(options => options.TimeoutSeconds is >= 1 and <= 300,
         "AiProvider:TimeoutSeconds must be between 1 and 300.")
     .Validate(options => options.MaxInputCharacters is >= 1 and <= 100_000,
         "AiProvider:MaxInputCharacters must be between 1 and 100000.")
     .Validate(options => options.MaxOutputCharacters is >= 1 and <= 100_000,
         "AiProvider:MaxOutputCharacters must be between 1 and 100000.")
+    .Validate(options => options.MaxOutputTokens is >= 1 and <= 65_536,
+        "AiProvider:MaxOutputTokens must be between 1 and 65536.")
     .Validate(options => options.MaxRetries is >= 0 and <= 5,
         "AiProvider:MaxRetries must be between 0 and 5.")
     .Validate(options => options.MaxRequestsPerMinute is >= 1 and <= 1_000,
         "AiProvider:MaxRequestsPerMinute must be between 1 and 1000.")
     .ValidateOnStart();
-builder.Services.AddSingleton<IAiProvider, UnavailableAiProvider>();
+builder.Services.AddHttpClient<GeminiAiProvider>((services, client) =>
+{
+    var options = services.GetRequiredService<Microsoft.Extensions.Options.IOptions<AiProviderOptions>>().Value;
+    client.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
+});
+builder.Services.AddSingleton<IAiProvider>(services =>
+{
+    var options = services.GetRequiredService<Microsoft.Extensions.Options.IOptions<AiProviderOptions>>().Value;
+    return options.Enabled
+        ? services.GetRequiredService<GeminiAiProvider>()
+        : new UnavailableAiProvider(services.GetRequiredService<Microsoft.Extensions.Options.IOptions<AiProviderOptions>>());
+});
 builder.Services.AddScoped<IProfessionalContextService, ProfessionalContextService>();
 builder.Services.AddScoped<IOpportunityIntelligenceService, OpportunityIntelligenceService>();
 builder.Services.AddScoped<IPrioritizationService, PrioritizationService>();
