@@ -6,6 +6,7 @@ using System.Text.RegularExpressions;
 using FreelanceRadar.Data;
 using FreelanceRadar.Models;
 using FreelanceRadar.Services;
+using FreelanceRadar.Services.Ai;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
@@ -31,6 +32,7 @@ public sealed class RegressionApiFactory : WebApplicationFactory<Program>
     }
 
     public RecordingEmailSender EmailSender { get; } = new();
+    public FakeAiProvider AiProvider { get; } = new();
 
     public RegressionApiFactory()
     {
@@ -58,6 +60,8 @@ public sealed class RegressionApiFactory : WebApplicationFactory<Program>
             services.RemoveAll<IEmailSender>();
             services.AddSingleton(EmailSender);
             services.AddSingleton<IEmailSender>(EmailSender);
+            services.RemoveAll<IAiProvider>();
+            services.AddSingleton<IAiProvider>(AiProvider);
         });
     }
 
@@ -245,4 +249,29 @@ public sealed class RecordingEmailSender : IEmailSender
 
     public bool HasEmail(string to, string subject) =>
         _emails.Any(email => email.To == to && email.Subject == subject);
+}
+
+public sealed class FakeAiProvider : IAiProvider
+{
+    private readonly ConcurrentQueue<AiProviderResult> _results = new();
+    private readonly ConcurrentQueue<AiProviderRequest> _requests = new();
+
+    public IReadOnlyCollection<AiProviderRequest> Requests => _requests.ToArray();
+
+    public void Enqueue(AiProviderResult result) => _results.Enqueue(result);
+
+    public void Clear()
+    {
+        while (_results.TryDequeue(out _)) { }
+        while (_requests.TryDequeue(out _)) { }
+    }
+
+    public Task<AiProviderResult> GenerateAsync(AiProviderRequest request, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        _requests.Enqueue(request);
+        return Task.FromResult(_results.TryDequeue(out var result)
+            ? result
+            : AiProviderResult.Success("Deterministic fake provider response."));
+    }
 }
