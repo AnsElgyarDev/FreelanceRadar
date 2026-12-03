@@ -9,19 +9,21 @@ namespace FreelanceRadar.Endpoints;
 
 public static class TrackEndpoints
 {
+    private const int MaxPageSize = 100;
+
     public static IEndpointRouteBuilder MapTrackEndpoints(this IEndpointRouteBuilder app)
     {
         var catalog = app.MapGroup("/tracks")
             .WithTags("Tracks")
             .RequireAuthorization(Policies.AuthenticatedUser);
 
-        catalog.MapGet("/", GetCatalog).Produces<List<ProfessionalTrackResponse>>();
+        catalog.MapGet("/", GetCatalog).Produces<PagedResult<ProfessionalTrackResponse>>();
 
         var mine = app.MapGroup("/profile/me/tracks")
             .WithTags("Profile: Tracks")
             .RequireAuthorization(Policies.AuthenticatedUser);
 
-        mine.MapGet("/", GetMine).Produces<List<UserTrackResponse>>();
+        mine.MapGet("/", GetMine).Produces<PagedResult<UserTrackResponse>>();
         mine.MapPost("/", Add).Produces<UserTrackResponse>(StatusCodes.Status201Created).ProducesValidationProblem().ProducesProblem(StatusCodes.Status409Conflict);
         mine.MapPut("/{trackId:int}", UpdateLevel).Produces<UserTrackResponse>().ProducesValidationProblem().ProducesProblem(StatusCodes.Status404NotFound);
         mine.MapDelete("/{trackId:int}", Remove).Produces(StatusCodes.Status204NoContent).ProducesProblem(StatusCodes.Status404NotFound);
@@ -29,38 +31,71 @@ public static class TrackEndpoints
         return app;
     }
 
-    private static ExperienceLevel? CheckLevel(FieldErrors v, string? level)
+    private static ExperienceLevel? CheckLevel(FieldErrors v, string? experienceLevel)
     {
-        if (string.IsNullOrWhiteSpace(level))
+        if (string.IsNullOrWhiteSpace(experienceLevel))
         {
-            v.Add("level", "level is required.");
+            v.Add("experienceLevel", "experienceLevel is required.");
             return null;
         }
-        return v.EnumValue<ExperienceLevel>("level", level);
+        if (experienceLevel == "Mid-Level") return ExperienceLevel.Mid;
+        return v.EnumValue<ExperienceLevel>("experienceLevel", experienceLevel);
     }
 
-    private static async Task<IResult> GetCatalog(AppDbContext db)
+    private static string ToExperienceLevel(ExperienceLevel level) =>
+        level == ExperienceLevel.Mid ? "Mid-Level" : level.ToString();
+
+    private static FieldErrors ValidatePagination(int page, int pageSize)
     {
-        var items = await db.ProfessionalTracks.AsNoTracking()
+        var v = new FieldErrors();
+        if (page < 1) v.Add("page", "page must be at least 1.");
+        if (pageSize is < 1 or > MaxPageSize) v.Add("pageSize", $"pageSize must be between 1 and {MaxPageSize}.");
+        if (pageSize > 0 && page > int.MaxValue / pageSize)
+            v.Add("page", "page is too large.");
+        return v;
+    }
+
+    private static async Task<IResult> GetCatalog(AppDbContext db, int page = 1, int pageSize = 20)
+    {
+        var v = ValidatePagination(page, pageSize);
+        if (v.HasErrors) return v.ToResult();
+
+        var query = db.ProfessionalTracks.AsNoTracking();
+        var totalCount = await query.CountAsync();
+        var items = await query
             .OrderBy(t => t.Name)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .Select(t => new ProfessionalTrackResponse(t.Id, t.Name, t.Slug))
             .ToListAsync();
-        return Results.Ok(items);
+        return Results.Ok(new PagedResult<ProfessionalTrackResponse>(items, page, pageSize, totalCount));
     }
 
-    private static async Task<IResult> GetMine(ClaimsPrincipal principal, AppDbContext db)
+    private static async Task<IResult> GetMine(
+        ClaimsPrincipal principal,
+        AppDbContext db,
+        int page = 1,
+        int pageSize = 20)
     {
         if (!principal.TryGetUserId(out var userId)) return Results.Unauthorized();
 
-        var rows = await db.UserProfessionalTracks.AsNoTracking()
-            .Where(t => t.UserId == userId)
+        var v = ValidatePagination(page, pageSize);
+        if (v.HasErrors) return v.ToResult();
+
+        var query = db.UserProfessionalTracks.AsNoTracking()
+            .Where(t => t.UserId == userId);
+        var totalCount = await query.CountAsync();
+        var rows = await query
             .OrderBy(t => t.ProfessionalTrack.Name)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .Select(t => new { t.ProfessionalTrackId, t.ProfessionalTrack.Name, t.ProfessionalTrack.Slug, t.Level })
             .ToListAsync();
 
-        return Results.Ok(rows
-            .Select(t => new UserTrackResponse(t.ProfessionalTrackId, t.Name, t.Slug, t.Level.ToString()))
-            .ToList());
+        return Results.Ok(new PagedResult<UserTrackResponse>(
+            rows.Select(t => new UserTrackResponse(
+                t.ProfessionalTrackId, t.Name, t.Slug, ToExperienceLevel(t.Level))).ToList(),
+            page, pageSize, totalCount));
     }
 
     private static async Task<IResult> Add(AddTrackRequest request, ClaimsPrincipal principal, AppDbContext db)
@@ -68,7 +103,7 @@ public static class TrackEndpoints
         if (!principal.TryGetUserId(out var userId)) return Results.Unauthorized();
 
         var v = new FieldErrors();
-        var level = CheckLevel(v, request.Level);
+        var level = CheckLevel(v, request.ExperienceLevel);
         if (request.TrackId <= 0) v.Add("trackId", "trackId is required.");
         if (v.HasErrors) return v.ToResult();
 
@@ -97,7 +132,7 @@ public static class TrackEndpoints
         }
 
         return Results.Created($"/api/profile/me/tracks/{track.Id}",
-            new UserTrackResponse(track.Id, track.Name, track.Slug, level.Value.ToString()));
+            new UserTrackResponse(track.Id, track.Name, track.Slug, ToExperienceLevel(level.Value)));
     }
 
     private static async Task<IResult> UpdateLevel(int trackId, UpdateTrackRequest request, ClaimsPrincipal principal, AppDbContext db)
@@ -105,7 +140,7 @@ public static class TrackEndpoints
         if (!principal.TryGetUserId(out var userId)) return Results.Unauthorized();
 
         var v = new FieldErrors();
-        var level = CheckLevel(v, request.Level);
+        var level = CheckLevel(v, request.ExperienceLevel);
         if (v.HasErrors) return v.ToResult();
 
         var entity = await db.UserProfessionalTracks
@@ -117,7 +152,7 @@ public static class TrackEndpoints
         await db.SaveChangesAsync();
 
         return Results.Ok(new UserTrackResponse(entity.ProfessionalTrackId, entity.ProfessionalTrack.Name,
-            entity.ProfessionalTrack.Slug, entity.Level.ToString()));
+            entity.ProfessionalTrack.Slug, ToExperienceLevel(entity.Level)));
     }
 
     private static async Task<IResult> Remove(int trackId, ClaimsPrincipal principal, AppDbContext db)

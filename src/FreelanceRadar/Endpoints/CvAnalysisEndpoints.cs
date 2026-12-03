@@ -120,6 +120,17 @@ public static class CvAnalysisEndpoints
         if (analysis.Status != CvAnalysisStatus.Completed)
             return Conflict("Only a completed analysis can be confirmed.");
 
+        var profile = await db.FreelancerProfiles.FirstOrDefaultAsync(p => p.UserId == userId.Value);
+        if (profile is null)
+            return Results.Problem(statusCode: StatusCodes.Status404NotFound, title: "Profile not found.");
+
+        if (analysis.ExtractedDataJson is not null)
+        {
+            using var document = JsonDocument.Parse(analysis.ExtractedDataJson);
+            if (document.RootElement.TryGetProperty("summary", out var summary))
+                profile.Bio = summary.ValueKind == JsonValueKind.String ? summary.GetString() : null;
+        }
+
         analysis.Status = CvAnalysisStatus.Confirmed;
         analysis.ConfirmedAt = DateTime.UtcNow;
         analysis.UpdatedAt = DateTime.UtcNow;

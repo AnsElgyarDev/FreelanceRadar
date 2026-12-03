@@ -2,11 +2,11 @@ namespace FreelanceRadar.Dtos;
 
 public record EducationRequest(string? Institution, string? Degree, string? FieldOfStudy, DateOnly? StartDate, DateOnly? GraduationDate, string? Description);
 
-public record EducationResponse(int Id, string Institution, string Degree, string? FieldOfStudy, DateOnly? StartDate, DateOnly? GraduationDate, string? Description);
+public record EducationResponse(int Id, string Institution, string Degree, string? FieldOfStudy, DateOnly? StartDate, DateOnly? GraduationDate, string? Description, DateTime CreatedAt, DateTime UpdatedAt);
 
 public record CertificationRequest(string? CertificateName, string? IssuingOrganization, DateOnly? IssueDate, DateOnly? ExpiryDate, string? CredentialId, string? CredentialUrl);
 
-public record CertificationResponse(int Id, string CertificateName, string? IssuingOrganization, DateOnly? IssueDate, DateOnly? ExpiryDate, string? CredentialId, string? CredentialUrl);
+public record CertificationResponse(int Id, string CertificateName, string? IssuingOrganization, DateOnly? IssueDate, DateOnly? ExpiryDate, string? CredentialId, string? CredentialUrl, DateTime CreatedAt, DateTime UpdatedAt);
 
 public record LanguageRequest(string? Language, string? ProficiencyLevel);
 
@@ -14,11 +14,11 @@ public record LanguageResponse(int Id, string Language, string ProficiencyLevel)
 
 public record ProfessionalTrackResponse(int Id, string Name, string Slug);
 
-public record AddTrackRequest(int TrackId, string? Level);
+public record AddTrackRequest(int TrackId, string? ExperienceLevel);
 
-public record UpdateTrackRequest(string? Level);
+public record UpdateTrackRequest(string? ExperienceLevel);
 
-public record UserTrackResponse(int TrackId, string Name, string Slug, string Level);
+public record UserTrackResponse(int TrackId, string Name, string Slug, string ExperienceLevel);
 
 public record CvFileResponse(int Id, string OriginalFileName, string ContentType, long SizeBytes, DateTime CreatedAt);
 

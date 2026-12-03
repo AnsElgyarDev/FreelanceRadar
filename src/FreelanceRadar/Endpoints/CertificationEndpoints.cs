@@ -10,6 +10,7 @@ namespace FreelanceRadar.Endpoints;
 public static class CertificationEndpoints
 {
     private const int MaxPerUser = 50;
+    private const int MaxPageSize = 100;
 
     public static IEndpointRouteBuilder MapCertificationEndpoints(this IEndpointRouteBuilder app)
     {
@@ -17,7 +18,7 @@ public static class CertificationEndpoints
             .WithTags("Profile: Certifications")
             .RequireAuthorization(Policies.AuthenticatedUser);
 
-        group.MapGet("/", GetAll).Produces<List<CertificationResponse>>();
+        group.MapGet("/", GetAll).Produces<PagedResult<CertificationResponse>>();
         group.MapPost("/", Create).Produces<CertificationResponse>(StatusCodes.Status201Created).ProducesValidationProblem();
         group.MapPut("/{id:int}", Update).Produces<CertificationResponse>().ProducesValidationProblem().ProducesProblem(StatusCodes.Status404NotFound);
         group.MapDelete("/{id:int}", Remove).Produces(StatusCodes.Status204NoContent).ProducesProblem(StatusCodes.Status404NotFound);
@@ -39,19 +40,36 @@ public static class CertificationEndpoints
     }
 
     private static CertificationResponse ToResponse(Certification c) =>
-        new(c.Id, c.CertificateName, c.IssuingOrganization, c.IssueDate, c.ExpiryDate, c.CredentialId, c.CredentialUrl);
+        new(c.Id, c.CertificateName, c.IssuingOrganization, c.IssueDate, c.ExpiryDate, c.CredentialId,
+            c.CredentialUrl, c.CreatedAt, c.UpdatedAt);
 
-    private static async Task<IResult> GetAll(ClaimsPrincipal principal, AppDbContext db)
+    private static async Task<IResult> GetAll(
+        ClaimsPrincipal principal,
+        AppDbContext db,
+        int page = 1,
+        int pageSize = 20)
     {
         if (!principal.TryGetUserId(out var userId)) return Results.Unauthorized();
 
-        var items = await db.Certifications.AsNoTracking()
-            .Where(c => c.UserId == userId)
+        var v = new FieldErrors();
+        if (page < 1) v.Add("page", "page must be at least 1.");
+        if (pageSize is < 1 or > MaxPageSize) v.Add("pageSize", $"pageSize must be between 1 and {MaxPageSize}.");
+        if (pageSize > 0 && page > int.MaxValue / pageSize)
+            v.Add("page", "page is too large.");
+        if (v.HasErrors) return v.ToResult();
+
+        var query = db.Certifications.AsNoTracking()
+            .Where(c => c.UserId == userId);
+        var totalCount = await query.CountAsync();
+        var items = await query
             .OrderByDescending(c => c.IssueDate)
             .ThenByDescending(c => c.Id)
-            .Select(c => new CertificationResponse(c.Id, c.CertificateName, c.IssuingOrganization, c.IssueDate, c.ExpiryDate, c.CredentialId, c.CredentialUrl))
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(c => new CertificationResponse(c.Id, c.CertificateName, c.IssuingOrganization, c.IssueDate,
+                c.ExpiryDate, c.CredentialId, c.CredentialUrl, c.CreatedAt, c.UpdatedAt))
             .ToListAsync();
-        return Results.Ok(items);
+        return Results.Ok(new PagedResult<CertificationResponse>(items, page, pageSize, totalCount));
     }
 
     private static async Task<IResult> Create(CertificationRequest request, ClaimsPrincipal principal, AppDbContext db)

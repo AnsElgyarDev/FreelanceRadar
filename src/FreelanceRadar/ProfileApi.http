@@ -102,7 +102,67 @@ Content-Type: application/json
 GET {{host}}/api/profile/me/portfolios?page=1&pageSize=20
 Authorization: Bearer {{token}}
 
-### 9) The full profile in one call
+### 9) Education
+POST {{host}}/profile/me/educations
+Authorization: ******
+Content-Type: application/json
+
+{
+  "institution": "Example University",
+  "degree": "Bachelor of Science",
+  "fieldOfStudy": "Computer Science",
+  "startDate": "2020-09-01",
+  "graduationDate": "2024-06-15",
+  "description": "Completed undergraduate studies."
+}
+
+###
+GET {{host}}/profile/me/educations?page=1&pageSize=20
+Authorization: ******
+
+### 10) Certifications
+POST {{host}}/profile/me/certifications
+Authorization: ******
+Content-Type: application/json
+
+{
+  "certificateName": "Cloud Practitioner",
+  "issuingOrganization": "Example Certification Board",
+  "issueDate": "2024-02-01",
+  "credentialUrl": "https://example.test/credentials/123"
+}
+
+###
+GET {{host}}/profile/me/certifications?page=1&pageSize=20
+Authorization: ******
+
+### 11) Languages
+POST {{host}}/profile/me/languages
+Authorization: ******
+Content-Type: application/json
+
+{ "language": "French", "proficiencyLevel": "Fluent" }
+
+###
+GET {{host}}/profile/me/languages?page=1&pageSize=20
+Authorization: ******
+
+### 12) Professional tracks
+GET {{host}}/tracks?page=1&pageSize=20
+Authorization: ******
+
+###
+POST {{host}}/profile/me/tracks
+Authorization: ******
+Content-Type: application/json
+
+{ "trackId": 1, "experienceLevel": "Mid-Level" }
+
+###
+GET {{host}}/profile/me/tracks?page=1&pageSize=20
+Authorization: ******
+
+### 13) The full profile in one call
 GET {{host}}/api/profile/me
 Authorization: Bearer {{token}}
 

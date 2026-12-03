@@ -282,14 +282,16 @@ public static partial class ProfileEndpoints
             .Where(e => e.UserId == userId)
             .OrderByDescending(e => e.GraduationDate)
             .ThenByDescending(e => e.Id)
-            .Select(e => new EducationResponse(e.Id, e.Institution, e.Degree, e.FieldOfStudy, e.StartDate, e.GraduationDate, e.Description))
+            .Select(e => new EducationResponse(e.Id, e.Institution, e.Degree, e.FieldOfStudy, e.StartDate,
+                e.GraduationDate, e.Description, e.CreatedAt, e.UpdatedAt))
             .ToListAsync();
 
         var certifications = await db.Certifications.AsNoTracking()
             .Where(c => c.UserId == userId)
             .OrderByDescending(c => c.IssueDate)
             .ThenByDescending(c => c.Id)
-            .Select(c => new CertificationResponse(c.Id, c.CertificateName, c.IssuingOrganization, c.IssueDate, c.ExpiryDate, c.CredentialId, c.CredentialUrl))
+            .Select(c => new CertificationResponse(c.Id, c.CertificateName, c.IssuingOrganization, c.IssueDate,
+                c.ExpiryDate, c.CredentialId, c.CredentialUrl, c.CreatedAt, c.UpdatedAt))
             .ToListAsync();
 
         var languageRows = await db.UserLanguages.AsNoTracking()
@@ -307,7 +309,8 @@ public static partial class ProfileEndpoints
             .Select(t => new { t.ProfessionalTrackId, t.ProfessionalTrack.Name, t.ProfessionalTrack.Slug, t.Level })
             .ToListAsync();
         var tracks = trackRows
-            .Select(t => new UserTrackResponse(t.ProfessionalTrackId, t.Name, t.Slug, t.Level.ToString()))
+            .Select(t => new UserTrackResponse(t.ProfessionalTrackId, t.Name, t.Slug,
+                t.Level == ExperienceLevel.Mid ? "Mid-Level" : t.Level.ToString()))
             .ToList();
 
         var c2 = ProfileCompletion.Calculate(profile, skills.Count, hasCv, experiences.Count, portfolios.Count, educations.Count, certifications.Count);

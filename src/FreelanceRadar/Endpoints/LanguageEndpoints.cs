@@ -10,6 +10,7 @@ namespace FreelanceRadar.Endpoints;
 public static class LanguageEndpoints
 {
     private const int MaxPerUser = 20;
+    private const int MaxPageSize = 100;
 
     public static IEndpointRouteBuilder MapLanguageEndpoints(this IEndpointRouteBuilder app)
     {
@@ -17,7 +18,7 @@ public static class LanguageEndpoints
             .WithTags("Profile: Languages")
             .RequireAuthorization(Policies.AuthenticatedUser);
 
-        group.MapGet("/", GetAll).Produces<List<LanguageResponse>>();
+        group.MapGet("/", GetAll).Produces<PagedResult<LanguageResponse>>();
         group.MapPost("/", Create).Produces<LanguageResponse>(StatusCodes.Status201Created).ProducesValidationProblem();
         group.MapPut("/{id:int}", Update).Produces<LanguageResponse>().ProducesValidationProblem().ProducesProblem(StatusCodes.Status404NotFound);
         group.MapDelete("/{id:int}", Remove).Produces(StatusCodes.Status204NoContent).ProducesProblem(StatusCodes.Status404NotFound);
@@ -44,15 +45,31 @@ public static class LanguageEndpoints
     private static LanguageResponse ToResponse(UserLanguage l) =>
         new(l.Id, l.Language, l.ProficiencyLevel.ToString());
 
-    private static async Task<IResult> GetAll(ClaimsPrincipal principal, AppDbContext db)
+    private static async Task<IResult> GetAll(
+        ClaimsPrincipal principal,
+        AppDbContext db,
+        int page = 1,
+        int pageSize = 20)
     {
         if (!principal.TryGetUserId(out var userId)) return Results.Unauthorized();
 
-        var rows = await db.UserLanguages.AsNoTracking()
-            .Where(l => l.UserId == userId)
+        var v = new FieldErrors();
+        if (page < 1) v.Add("page", "page must be at least 1.");
+        if (pageSize is < 1 or > MaxPageSize) v.Add("pageSize", $"pageSize must be between 1 and {MaxPageSize}.");
+        if (pageSize > 0 && page > int.MaxValue / pageSize)
+            v.Add("page", "page is too large.");
+        if (v.HasErrors) return v.ToResult();
+
+        var query = db.UserLanguages.AsNoTracking()
+            .Where(l => l.UserId == userId);
+        var totalCount = await query.CountAsync();
+        var rows = await query
             .OrderBy(l => l.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .ToListAsync();
-        return Results.Ok(rows.Select(ToResponse).ToList());
+        return Results.Ok(new PagedResult<LanguageResponse>(
+            rows.Select(ToResponse).ToList(), page, pageSize, totalCount));
     }
 
     private static async Task<IResult> Create(LanguageRequest request, ClaimsPrincipal principal, AppDbContext db)

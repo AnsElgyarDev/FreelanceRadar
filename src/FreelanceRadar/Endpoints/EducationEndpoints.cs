@@ -10,6 +10,7 @@ namespace FreelanceRadar.Endpoints;
 public static class EducationEndpoints
 {
     private const int MaxPerUser = 30;
+    private const int MaxPageSize = 100;
 
     public static IEndpointRouteBuilder MapEducationEndpoints(this IEndpointRouteBuilder app)
     {
@@ -17,7 +18,7 @@ public static class EducationEndpoints
             .WithTags("Profile: Education")
             .RequireAuthorization(Policies.AuthenticatedUser);
 
-        group.MapGet("/", GetAll).Produces<List<EducationResponse>>();
+        group.MapGet("/", GetAll).Produces<PagedResult<EducationResponse>>();
         group.MapPost("/", Create).Produces<EducationResponse>(StatusCodes.Status201Created).ProducesValidationProblem();
         group.MapPut("/{id:int}", Update).Produces<EducationResponse>().ProducesValidationProblem().ProducesProblem(StatusCodes.Status404NotFound);
         group.MapDelete("/{id:int}", Remove).Produces(StatusCodes.Status204NoContent).ProducesProblem(StatusCodes.Status404NotFound);
@@ -39,19 +40,36 @@ public static class EducationEndpoints
     }
 
     private static EducationResponse ToResponse(Education e) =>
-        new(e.Id, e.Institution, e.Degree, e.FieldOfStudy, e.StartDate, e.GraduationDate, e.Description);
+        new(e.Id, e.Institution, e.Degree, e.FieldOfStudy, e.StartDate, e.GraduationDate, e.Description,
+            e.CreatedAt, e.UpdatedAt);
 
-    private static async Task<IResult> GetAll(ClaimsPrincipal principal, AppDbContext db)
+    private static async Task<IResult> GetAll(
+        ClaimsPrincipal principal,
+        AppDbContext db,
+        int page = 1,
+        int pageSize = 20)
     {
         if (!principal.TryGetUserId(out var userId)) return Results.Unauthorized();
 
-        var items = await db.Educations.AsNoTracking()
-            .Where(e => e.UserId == userId)
+        var v = new FieldErrors();
+        if (page < 1) v.Add("page", "page must be at least 1.");
+        if (pageSize is < 1 or > MaxPageSize) v.Add("pageSize", $"pageSize must be between 1 and {MaxPageSize}.");
+        if (pageSize > 0 && page > int.MaxValue / pageSize)
+            v.Add("page", "page is too large.");
+        if (v.HasErrors) return v.ToResult();
+
+        var query = db.Educations.AsNoTracking()
+            .Where(e => e.UserId == userId);
+        var totalCount = await query.CountAsync();
+        var items = await query
             .OrderByDescending(e => e.GraduationDate)
             .ThenByDescending(e => e.Id)
-            .Select(e => new EducationResponse(e.Id, e.Institution, e.Degree, e.FieldOfStudy, e.StartDate, e.GraduationDate, e.Description))
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(e => new EducationResponse(e.Id, e.Institution, e.Degree, e.FieldOfStudy, e.StartDate,
+                e.GraduationDate, e.Description, e.CreatedAt, e.UpdatedAt))
             .ToListAsync();
-        return Results.Ok(items);
+        return Results.Ok(new PagedResult<EducationResponse>(items, page, pageSize, totalCount));
     }
 
     private static async Task<IResult> Create(EducationRequest request, ClaimsPrincipal principal, AppDbContext db)
