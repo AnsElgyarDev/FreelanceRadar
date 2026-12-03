@@ -23,7 +23,7 @@ public class DeletePortfolioTests(ApiFactory f) : IClassFixture<ApiFactory>
         var res = await c.DeleteAsync($"{Url}/{id}");
 
         res.StatusCode.Should().Be(HttpStatusCode.NoContent);
-        (await (await c.GetAsync(Url)).Json()).GetArrayLength().Should().Be(0);
+        (await (await c.GetAsync(Url)).Json()).GetProperty("items").GetArrayLength().Should().Be(0);
     }
 
     [Fact]
@@ -56,20 +56,20 @@ public class DeletePortfolioTests(ApiFactory f) : IClassFixture<ApiFactory>
         var res = await other.DeleteAsync($"{Url}/{id}");
 
         res.StatusCode.Should().Be(HttpStatusCode.NotFound);
-        (await (await owner.GetAsync(Url)).Json()).GetArrayLength().Should().Be(1);
+        (await (await owner.GetAsync(Url)).Json()).GetProperty("items").GetArrayLength().Should().Be(1);
     }
 
     [Fact]
     public async Task DeletingOne_KeepsTheOthers()
     {
         var c = await f.NewUserClientAsync();
-        var keep = await CreateAsync(c, ("title", "Keep"));
-        var drop = await CreateAsync(c, ("title", "Drop"));
+        var keep = await CreateAsync(c, ("projectName", "Keep"));
+        var drop = await CreateAsync(c, ("projectName", "Drop"));
 
         await c.DeleteAsync($"{Url}/{drop}");
 
         var list = await (await c.GetAsync(Url)).Json();
-        list.GetArrayLength().Should().Be(1);
-        list[0].GetProperty("id").GetInt32().Should().Be(keep);
+        list.GetProperty("items").GetArrayLength().Should().Be(1);
+        list.GetProperty("items")[0].GetProperty("id").GetInt32().Should().Be(keep);
     }
 }

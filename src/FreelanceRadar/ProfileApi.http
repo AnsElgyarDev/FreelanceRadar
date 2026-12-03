@@ -95,11 +95,11 @@ POST {{host}}/api/profile/me/portfolios
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "title": "E-Commerce API", "description": "Full backend system for an online store.",
+{ "projectName": "E-Commerce API", "description": "Full backend system for an online store.",
   "projectUrl": "https://github.com/example/ecommerce", "imageUrl": null, "completedAt": "2024-06-15" }
 
 ###
-GET {{host}}/api/profile/me/portfolios
+GET {{host}}/api/profile/me/portfolios?page=1&pageSize=20
 Authorization: Bearer {{token}}
 
 ### 9) The full profile in one call
@@ -135,7 +135,7 @@ POST {{host}}/api/profile/me/portfolios
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "title": "X", "projectUrl": "javascript:alert(1)" }
+{ "projectName": "X", "projectUrl": "javascript:alert(1)" }
 
 ### 401: no token
 GET {{host}}/api/profile/me

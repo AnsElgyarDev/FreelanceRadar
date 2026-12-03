@@ -549,7 +549,7 @@ public sealed class ProfileCatalogSkillsRegressionTests(RegressionApiFactory fac
                     db.Portfolios.Add(new Portfolio
                     {
                         UserId = userId,
-                        Title = "Synthetic completion project"
+                        ProjectName = "Synthetic completion project"
                     });
                     return db.SaveChangesAsync();
                 });

@@ -37,18 +37,20 @@ public class CreatePortfolioTests(ApiFactory f) : IClassFixture<ApiFactory>
         var body = await res.Json();
         var id = body.GetProperty("id").GetInt32();
         res.Headers.Location!.ToString().Should().EndWith($"/api/profile/me/portfolios/{id}");
-        body.GetProperty("title").GetString().Should().Be("E-Commerce API");
+        body.GetProperty("projectName").GetString().Should().Be("E-Commerce API");
+        body.GetProperty("createdAt").GetDateTime().Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
+        body.GetProperty("updatedAt").GetDateTime().Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
         body.GetProperty("projectUrl").GetString().Should().Be("https://example.com/project");
         body.GetProperty("imageUrl").GetString().Should().Be("https://example.com/image.png");
         body.GetProperty("completedAt").GetString().Should().Be("2024-06-15");
     }
 
     [Fact]
-    public async Task OnlyTitle_OptionalsAreNull()
+    public async Task OnlyProjectName_OptionalsAreNull()
     {
         var c = await f.NewUserClientAsync();
 
-        var res = await c.PostAsJsonAsync(Url, new { title = "Only title" });
+        var res = await c.PostAsJsonAsync(Url, new { projectName = "Only title" });
 
         res.StatusCode.Should().Be(HttpStatusCode.Created);
         var body = await res.Json();
@@ -60,16 +62,16 @@ public class CreatePortfolioTests(ApiFactory f) : IClassFixture<ApiFactory>
     [InlineData(null)]
     [InlineData("")]
     [InlineData("   ")]
-    public async Task Title_Required(string? title)
+    public async Task ProjectName_Required(string? projectName)
     {
         var c = await f.NewUserClientAsync();
-        var res = await c.PostAsJsonAsync(Url, Body(("title", title)));
+        var res = await c.PostAsJsonAsync(Url, Body(("projectName", projectName)));
         res.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await res.Json()).HasErrorOn("title").Should().BeTrue();
+        (await res.Json()).HasErrorOn("projectName").Should().BeTrue();
     }
 
     [Theory]
-    [InlineData("title", 151)]
+    [InlineData("projectName", 151)]
     [InlineData("description", 2001)]
     public async Task TextTooLong_Returns400(string field, int length)
     {
@@ -80,7 +82,7 @@ public class CreatePortfolioTests(ApiFactory f) : IClassFixture<ApiFactory>
     }
 
     [Theory]
-    [InlineData("title", 150)]
+    [InlineData("projectName", 150)]
     [InlineData("description", 2000)]
     public async Task TextAtMax_Accepted(string field, int length)
     {
@@ -147,7 +149,7 @@ public class CreatePortfolioTests(ApiFactory f) : IClassFixture<ApiFactory>
     public async Task MoreThan50_Returns400()
     {
         var c = await f.NewUserClientAsync();
-        for (var i = 0; i < 50; i++) await CreateAsync(c, ("title", $"Project {i}"));
+        for (var i = 0; i < 50; i++) await CreateAsync(c, ("projectName", $"Project {i}"));
 
         var res = await c.PostAsJsonAsync(Url, Body());
 

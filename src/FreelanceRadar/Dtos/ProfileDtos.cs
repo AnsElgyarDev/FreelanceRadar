@@ -31,7 +31,7 @@ public record SetSkillsRequest(List<SkillInput>? Skills);
 
 public record ExperienceRequest(string? JobTitle, string? CompanyOrClient, DateOnly? StartDate, DateOnly? EndDate, string? Description);
 
-public record PortfolioRequest(string? Title, string? Description, string? Role, string? Technologies, string? ProjectUrl, string? ImageUrl, DateOnly? CompletedAt);
+public record PortfolioRequest(string? ProjectName, string? Description, string? Role, string? Technologies, string? ProjectUrl, string? ImageUrl, DateOnly? CompletedAt);
 
 // ===================== Responses =====================
 
@@ -49,7 +49,16 @@ public record ProfileSectionsResponse(bool PersonalInfo, bool SkillsOrCv, bool E
 
 public record ExperienceResponse(int Id, string JobTitle, string? CompanyOrClient, DateOnly StartDate, DateOnly? EndDate, string? Description);
 
-public record PortfolioResponse(int Id, string Title, string? Description, string? Role, string? Technologies, string? ProjectUrl, string? ImageUrl, DateOnly? CompletedAt);
+public record PortfolioResponse(int Id, string ProjectName, string? Description, string? Role, string? Technologies, string? ProjectUrl, string? ImageUrl, DateOnly? CompletedAt, DateTime CreatedAt, DateTime UpdatedAt);
+
+public record PortfolioPageResponse(
+    List<PortfolioResponse> Items,
+    int Page,
+    int PageSize,
+    int TotalCount,
+    int TotalPages,
+    bool HasNextPage,
+    bool HasPreviousPage);
 
 public record ProfileResponse(
     int Id,

@@ -112,7 +112,7 @@ public sealed class ProfessionalContextService : IProfessionalContextService
             Trim(e.Description))).ToList();
 
         var portfolio = portfolioRows.Select(p => new ProfessionalPortfolioContext(
-            p.Title,
+            p.ProjectName,
             p.Role,
             p.Technologies,
             Trim(p.Description),

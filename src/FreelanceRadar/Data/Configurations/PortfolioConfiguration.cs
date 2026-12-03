@@ -10,7 +10,7 @@ public class PortfolioConfiguration : IEntityTypeConfiguration<Portfolio>
     {
         builder.HasKey(p => p.Id);
 
-        builder.Property(p => p.Title).IsRequired().HasMaxLength(150);
+        builder.Property(p => p.ProjectName).IsRequired().HasMaxLength(150);
         builder.Property(p => p.Description).HasMaxLength(2000);
         builder.Property(p => p.Role).HasMaxLength(100);
         builder.Property(p => p.Technologies).HasMaxLength(500);

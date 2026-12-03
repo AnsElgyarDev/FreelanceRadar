@@ -10,7 +10,7 @@ public static class PortfolioTestData
     {
         var d = new Dictionary<string, object?>
         {
-            ["title"] = "E-Commerce API",
+            ["projectName"] = "E-Commerce API",
             ["description"] = "Online store backend.",
             ["projectUrl"] = "https://example.com/project",
             ["imageUrl"] = "https://example.com/image.png",

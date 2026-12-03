@@ -274,7 +274,8 @@ public static partial class ProfileEndpoints
             .Where(p => p.UserId == userId)
             .OrderByDescending(p => p.CompletedAt)
             .ThenByDescending(p => p.Id)
-            .Select(p => new PortfolioResponse(p.Id, p.Title, p.Description, p.Role, p.Technologies, p.ProjectUrl, p.ImageUrl, p.CompletedAt))
+            .Select(p => new PortfolioResponse(p.Id, p.ProjectName, p.Description, p.Role, p.Technologies,
+                p.ProjectUrl, p.ImageUrl, p.CompletedAt, p.CreatedAt, p.UpdatedAt))
             .ToListAsync();
 
         var educations = await db.Educations.AsNoTracking()
