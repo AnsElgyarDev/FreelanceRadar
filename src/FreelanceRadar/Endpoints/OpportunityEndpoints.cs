@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using FreelanceRadar.Data;
 using FreelanceRadar.Dtos;
@@ -50,6 +51,7 @@ public static class OpportunityEndpoints
         o.IsActive);
 
     private static async Task<IResult> GetAll(
+        ClaimsPrincipal principal,
         AppDbContext db,
         int page = 1,
         int pageSize = 20,
@@ -64,11 +66,15 @@ public static class OpportunityEndpoints
         string? experienceLevel = null,
         DateTime? publishedFrom = null,
         DateTime? publishedTo = null,
+        int? matchScoreMin = null,
+        int? matchScoreMax = null,
         string sort = "newest")
     {
         var v = new FieldErrors();
         if (page < 1) v.Add("page", "page must be at least 1.");
         if (pageSize is < 1 or > 100) v.Add("pageSize", "pageSize must be between 1 and 100.");
+        if (pageSize is >= 1 and <= 100 && page > int.MaxValue / pageSize)
+            v.Add("page", "page is too large.");
         var searchText = v.Text("search", search, false, 200);
 
         OpportunityBudgetType? budget = null;
@@ -90,6 +96,11 @@ public static class OpportunityEndpoints
 
         if (publishedFrom is not null && publishedTo is not null && publishedFrom > publishedTo)
             v.Add("publishedFrom", "publishedFrom must be on or before publishedTo.");
+
+        if (matchScoreMin is < 0 or > 100) v.Add("matchScoreMin", "matchScoreMin must be between 0 and 100.");
+        if (matchScoreMax is < 0 or > 100) v.Add("matchScoreMax", "matchScoreMax must be between 0 and 100.");
+        if (matchScoreMin is not null && matchScoreMax is not null && matchScoreMin > matchScoreMax)
+            v.Add("matchScoreMin", "matchScoreMin must be less than or equal to matchScoreMax.");
 
         var allowedSorts = new[] { "newest", "title", "budget-low", "budget-high" };
         if (!allowedSorts.Contains(sort))
@@ -133,6 +144,15 @@ public static class OpportunityEndpoints
             query = query.Where(o => o.PublishedAt != null && o.PublishedAt >= publishedFrom.Value);
         if (publishedTo is not null)
             query = query.Where(o => o.PublishedAt != null && o.PublishedAt <= publishedTo.Value);
+        if (matchScoreMin is not null || matchScoreMax is not null)
+        {
+            if (!principal.TryGetUserId(out var userId)) return Results.Unauthorized();
+            query = query.Where(o => db.MatchResults.Any(m =>
+                m.UserId == userId &&
+                m.OpportunityId == o.Id &&
+                (matchScoreMin == null || m.Score >= matchScoreMin.Value) &&
+                (matchScoreMax == null || m.Score <= matchScoreMax.Value)));
+        }
 
         var totalCount = await query.CountAsync();
         query = sort switch
@@ -156,6 +176,8 @@ public static class OpportunityEndpoints
         var v = new FieldErrors();
         if (page < 1) v.Add("page", "page must be at least 1.");
         if (pageSize is < 1 or > 100) v.Add("pageSize", "pageSize must be between 1 and 100.");
+        if (pageSize is >= 1 and <= 100 && page > int.MaxValue / pageSize)
+            v.Add("page", "page is too large.");
         if (v.HasErrors) return v.ToResult();
 
         var query = db.Opportunities.AsNoTracking()
@@ -174,6 +196,8 @@ public static class OpportunityEndpoints
         var v = new FieldErrors();
         if (page < 1) v.Add("page", "page must be at least 1.");
         if (pageSize is < 1 or > 100) v.Add("pageSize", "pageSize must be between 1 and 100.");
+        if (pageSize is >= 1 and <= 100 && page > int.MaxValue / pageSize)
+            v.Add("page", "page is too large.");
         if (v.HasErrors) return v.ToResult();
 
         var cutoff = DateTime.UtcNow.AddDays(-7);
@@ -215,6 +239,8 @@ public static class OpportunityEndpoints
         var v = new FieldErrors();
         if (page < 1) v.Add("page", "page must be at least 1.");
         if (pageSize is < 1 or > 100) v.Add("pageSize", "pageSize must be between 1 and 100.");
+        if (pageSize is >= 1 and <= 100 && page > int.MaxValue / pageSize)
+            v.Add("page", "page is too large.");
         if (v.HasErrors) return v.ToResult();
 
         var query = db.OpportunitySkills.AsNoTracking()
@@ -257,15 +283,33 @@ public static class OpportunityEndpoints
         var totalActive = await active.CountAsync();
         var publishedLast7Days = await active.CountAsync(o => o.PublishedAt != null && o.PublishedAt >= cutoff);
 
-        var byPlatform = await active
-            .GroupBy(o => new { o.PlatformId, Name = o.Platform != null ? o.Platform.DisplayName : "Unspecified" })
-            .Select(g => new OpportunityPlatformCount(g.Key.PlatformId, g.Key.Name, g.Count()))
-            .OrderBy(x => x.Name).ToListAsync();
+        var platformCounts = await active
+            .GroupBy(o => o.PlatformId)
+            .Select(g => new { PlatformId = g.Key, Count = g.Count() })
+            .ToListAsync();
+        var platformNames = await db.Platforms.AsNoTracking()
+            .ToDictionaryAsync(p => p.Id, p => p.DisplayName);
+        var byPlatform = platformCounts
+            .Select(g => new OpportunityPlatformCount(
+                g.PlatformId,
+                g.PlatformId is int id && platformNames.TryGetValue(id, out var name) ? name : "Unspecified",
+                g.Count))
+            .OrderBy(x => x.Name)
+            .ToList();
 
-        var byCategory = await active
-            .GroupBy(o => new { o.CategoryId, Name = o.Category != null ? o.Category.Name : "Unspecified" })
-            .Select(g => new OpportunityCategoryCount(g.Key.CategoryId, g.Key.Name, g.Count()))
-            .OrderBy(x => x.Name).ToListAsync();
+        var categoryCounts = await active
+            .GroupBy(o => o.CategoryId)
+            .Select(g => new { CategoryId = g.Key, Count = g.Count() })
+            .ToListAsync();
+        var categoryNames = await db.Categories.AsNoTracking()
+            .ToDictionaryAsync(c => c.Id, c => c.Name);
+        var byCategory = categoryCounts
+            .Select(g => new OpportunityCategoryCount(
+                g.CategoryId,
+                g.CategoryId is int id && categoryNames.TryGetValue(id, out var name) ? name : "Unspecified",
+                g.Count))
+            .OrderBy(x => x.Name)
+            .ToList();
 
         return Results.Ok(new OpportunityStats(totalActive, publishedLast7Days, byPlatform, byCategory));
     }

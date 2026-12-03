@@ -55,6 +55,12 @@ public static class UserPreferenceEndpoints
         var theme = v.EnumValue<PreferenceTheme>("theme", request.Theme);
         var budgetType = v.EnumValue<PreferredBudgetType>("preferredBudgetType", request.PreferredBudgetType);
 
+        if (string.IsNullOrWhiteSpace(request.Language))
+            v.Add("language", "language is required.");
+        if (string.IsNullOrWhiteSpace(request.Theme))
+            v.Add("theme", "theme is required.");
+        if (string.IsNullOrWhiteSpace(request.PreferredBudgetType))
+            v.Add("preferredBudgetType", "preferredBudgetType is required.");
         if (request.NewMatchingOpportunities is null)
             v.Add("newMatchingOpportunities", "newMatchingOpportunities is required.");
         if (request.StrongMatches is null)

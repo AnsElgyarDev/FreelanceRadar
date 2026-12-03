@@ -230,6 +230,8 @@ public static class ApplicationEndpoints
         if (request.ApplicationDate is null)
             v.Add("applicationDate", "applicationDate is required.");
 
+        if (request.BudgetMin is null && request.BudgetMax is null)
+            v.Add("budgetMin", "budgetMin or budgetMax is required.");
         v.Money("budgetMin", request.BudgetMin);
         v.Money("budgetMax", request.BudgetMax);
         if (request.BudgetMin is not null && request.BudgetMax is not null
@@ -249,7 +251,7 @@ public static class ApplicationEndpoints
         var platformExists = await db.Platforms.AsNoTracking()
             .AnyAsync(p => p.Id == request.PlatformId);
         if (!platformExists)
-            return FieldErrors.Single("platformId", "Unknown platformId.");
+            return Results.Problem(statusCode: StatusCodes.Status404NotFound, title: "Platform not found.");
 
         if (request.OpportunityId is not null)
         {
