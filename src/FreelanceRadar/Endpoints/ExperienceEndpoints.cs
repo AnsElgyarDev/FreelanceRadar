@@ -25,12 +25,12 @@ public static class ExperienceEndpoints
         return app;
     }
 
-    private static FieldErrors Check(ExperienceRequest r, out string? title, out string? company,
+    private static FieldErrors Check(ExperienceRequest r, out string? jobTitle, out string? companyOrClient,
         out DateOnly start, out DateOnly? end, out string? description)
     {
         var v = new FieldErrors();
-        title = v.Text("title", r.Title, true, 150);
-        company = v.Text("company", r.Company, false, 150);
+        jobTitle = v.Text("jobTitle", r.JobTitle, true, 150);
+        companyOrClient = v.Text("companyOrClient", r.CompanyOrClient, false, 150);
         description = v.Text("description", r.Description, false, 2000);
 
         if (r.StartDate is null) v.Add("startDate", "startDate is required (yyyy-MM-dd).");
@@ -61,7 +61,7 @@ public static class ExperienceEndpoints
     {
         if (!principal.TryGetUserId(out var userId)) return Results.Unauthorized();
 
-        var v = Check(request, out var title, out var company, out var start, out var end, out var description);
+        var v = Check(request, out var jobTitle, out var companyOrClient, out var start, out var end, out var description);
         if (v.HasErrors) return v.ToResult();
 
         if (!await db.IsActiveUserAsync(userId)) return Results.Unauthorized();
@@ -71,8 +71,8 @@ public static class ExperienceEndpoints
         var entity = new Experience
         {
             UserId = userId,
-            Title = title!,
-            Company = company,
+            Title = jobTitle!,
+            Company = companyOrClient,
             StartDate = start,
             EndDate = end,
             Description = description
@@ -87,14 +87,14 @@ public static class ExperienceEndpoints
     {
         if (!principal.TryGetUserId(out var userId)) return Results.Unauthorized();
 
-        var v = Check(request, out var title, out var company, out var start, out var end, out var description);
+        var v = Check(request, out var jobTitle, out var companyOrClient, out var start, out var end, out var description);
         if (v.HasErrors) return v.ToResult();
 
         var entity = await db.Experiences.FirstOrDefaultAsync(e => e.Id == id && e.UserId == userId);
         if (entity is null) return Results.Problem(statusCode: StatusCodes.Status404NotFound, title: "Experience not found.");
 
-        entity.Title = title!;
-        entity.Company = company;
+        entity.Title = jobTitle!;
+        entity.Company = companyOrClient;
         entity.StartDate = start;
         entity.EndDate = end;
         entity.Description = description;

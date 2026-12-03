@@ -29,13 +29,13 @@ public class GetExperiencesTests(ApiFactory f) : IClassFixture<ApiFactory>
     public async Task ReturnsNewestFirst_ByStartDate()
     {
         var c = await f.NewUserClientAsync();
-        await CreateAsync(c, ("title", "Old"), ("startDate", "2018-01-01"));
-        await CreateAsync(c, ("title", "Newest"), ("startDate", "2024-01-01"));
-        await CreateAsync(c, ("title", "Middle"), ("startDate", "2021-01-01"));
+        await CreateAsync(c, ("jobTitle", "Old"), ("startDate", "2018-01-01"));
+        await CreateAsync(c, ("jobTitle", "Newest"), ("startDate", "2024-01-01"));
+        await CreateAsync(c, ("jobTitle", "Middle"), ("startDate", "2021-01-01"));
 
         var list = await (await c.GetAsync(Url)).Json();
 
-        list.EnumerateArray().Select(x => x.GetProperty("title").GetString())
+        list.EnumerateArray().Select(x => x.GetProperty("jobTitle").GetString())
             .Should().Equal("Newest", "Middle", "Old");
     }
 
@@ -44,7 +44,7 @@ public class GetExperiencesTests(ApiFactory f) : IClassFixture<ApiFactory>
     {
         var a = await f.NewUserClientAsync();
         var b = await f.NewUserClientAsync();
-        await CreateAsync(a, ("title", "A job"));
+        await CreateAsync(a, ("jobTitle", "A job"));
 
         (await (await b.GetAsync(Url)).Json()).GetArrayLength().Should().Be(0);
         (await (await a.GetAsync(Url)).Json()).GetArrayLength().Should().Be(1);

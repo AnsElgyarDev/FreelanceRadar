@@ -10,8 +10,8 @@ public static class ExperienceTestData
     {
         var d = new Dictionary<string, object?>
         {
-            ["title"] = "Backend Developer",
-            ["company"] = "Tech Solutions",
+            ["jobTitle"] = "Backend Developer",
+            ["companyOrClient"] = "Tech Solutions",
             ["startDate"] = "2022-01-01",
             ["endDate"] = null,
             ["description"] = "Built APIs."

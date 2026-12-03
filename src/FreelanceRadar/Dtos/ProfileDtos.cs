@@ -29,7 +29,7 @@ public record SkillInput(int SkillId, string? Level, decimal? YearsOfExperience)
 
 public record SetSkillsRequest(List<SkillInput>? Skills);
 
-public record ExperienceRequest(string? Title, string? Company, DateOnly? StartDate, DateOnly? EndDate, string? Description);
+public record ExperienceRequest(string? JobTitle, string? CompanyOrClient, DateOnly? StartDate, DateOnly? EndDate, string? Description);
 
 public record PortfolioRequest(string? Title, string? Description, string? Role, string? Technologies, string? ProjectUrl, string? ImageUrl, DateOnly? CompletedAt);
 
@@ -47,7 +47,7 @@ public record ProfileSkillResponse(int SkillId, string Name, string? Level, deci
 
 public record ProfileSectionsResponse(bool PersonalInfo, bool SkillsOrCv, bool Experience, bool Portfolio, bool WorkPreferences, bool EducationOrCertifications);
 
-public record ExperienceResponse(int Id, string Title, string? Company, DateOnly StartDate, DateOnly? EndDate, string? Description);
+public record ExperienceResponse(int Id, string JobTitle, string? CompanyOrClient, DateOnly StartDate, DateOnly? EndDate, string? Description);
 
 public record PortfolioResponse(int Id, string Title, string? Description, string? Role, string? Technologies, string? ProjectUrl, string? ImageUrl, DateOnly? CompletedAt);
 

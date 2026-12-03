@@ -23,19 +23,19 @@ public class UpdateExperienceTests(ApiFactory f) : IClassFixture<ApiFactory>
         var id = await CreateAsync(c);
 
         var res = await c.PutAsJsonAsync($"{Url}/{id}", Body(
-            ("title", "Lead Developer"), ("company", null), ("startDate", "2020-02-02"), ("endDate", "2023-03-03")));
+            ("jobTitle", "Lead Developer"), ("companyOrClient", null), ("startDate", "2020-02-02"), ("endDate", "2023-03-03")));
 
         res.StatusCode.Should().Be(HttpStatusCode.OK);
         var body = await res.Json();
         body.GetProperty("id").GetInt32().Should().Be(id);
-        body.GetProperty("title").GetString().Should().Be("Lead Developer");
-        body.GetProperty("company").ValueKind.Should().Be(JsonValueKind.Null);
+        body.GetProperty("jobTitle").GetString().Should().Be("Lead Developer");
+        body.GetProperty("companyOrClient").ValueKind.Should().Be(JsonValueKind.Null);
         body.GetProperty("startDate").GetString().Should().Be("2020-02-02");
         body.GetProperty("endDate").GetString().Should().Be("2023-03-03");
 
         var list = await (await c.GetAsync(Url)).Json();
         list.GetArrayLength().Should().Be(1);
-        list[0].GetProperty("title").GetString().Should().Be("Lead Developer");
+        list[0].GetProperty("jobTitle").GetString().Should().Be("Lead Developer");
     }
 
     [Fact]
@@ -70,13 +70,13 @@ public class UpdateExperienceTests(ApiFactory f) : IClassFixture<ApiFactory>
     {
         var owner = await f.NewUserClientAsync();
         var other = await f.NewUserClientAsync();
-        var id = await CreateAsync(owner, ("title", "Original"));
+        var id = await CreateAsync(owner, ("jobTitle", "Original"));
 
-        var res = await other.PutAsJsonAsync($"{Url}/{id}", Body(("title", "Hacked")));
+        var res = await other.PutAsJsonAsync($"{Url}/{id}", Body(("jobTitle", "Hacked")));
 
         res.StatusCode.Should().Be(HttpStatusCode.NotFound);
         var list = await (await owner.GetAsync(Url)).Json();
-        list[0].GetProperty("title").GetString().Should().Be("Original");
+        list[0].GetProperty("jobTitle").GetString().Should().Be("Original");
     }
 
     [Theory]
@@ -86,23 +86,23 @@ public class UpdateExperienceTests(ApiFactory f) : IClassFixture<ApiFactory>
     {
         var c = await f.NewUserClientAsync();
         var id = await CreateAsync(c);
-        var res = await c.PutAsJsonAsync($"{Url}/{id}", Body(("title", title)));
+        var res = await c.PutAsJsonAsync($"{Url}/{id}", Body(("jobTitle", title)));
         res.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await res.Json()).HasErrorOn("title").Should().BeTrue();
+        (await res.Json()).HasErrorOn("jobTitle").Should().BeTrue();
     }
 
     [Fact]
     public async Task EndBeforeStart_Returns400_AndNothingChanges()
     {
         var c = await f.NewUserClientAsync();
-        var id = await CreateAsync(c, ("title", "Original"));
+        var id = await CreateAsync(c, ("jobTitle", "Original"));
 
         var res = await c.PutAsJsonAsync($"{Url}/{id}", Body(
-            ("title", "Changed"), ("startDate", "2022-06-01"), ("endDate", "2022-01-01")));
+            ("jobTitle", "Changed"), ("startDate", "2022-06-01"), ("endDate", "2022-01-01")));
 
         res.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await res.Json()).HasErrorOn("endDate").Should().BeTrue();
         var list = await (await c.GetAsync(Url)).Json();
-        list[0].GetProperty("title").GetString().Should().Be("Original");
+        list[0].GetProperty("jobTitle").GetString().Should().Be("Original");
     }
 }

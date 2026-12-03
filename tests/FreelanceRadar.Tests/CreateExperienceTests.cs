@@ -35,8 +35,8 @@ public class CreateExperienceTests(ApiFactory f) : IClassFixture<ApiFactory>
         var body = await res.Json();
         var id = body.GetProperty("id").GetInt32();
         res.Headers.Location!.ToString().Should().EndWith($"/api/profile/me/experiences/{id}");
-        body.GetProperty("title").GetString().Should().Be("Backend Developer");
-        body.GetProperty("company").GetString().Should().Be("Tech Solutions");
+        body.GetProperty("jobTitle").GetString().Should().Be("Backend Developer");
+        body.GetProperty("companyOrClient").GetString().Should().Be("Tech Solutions");
         body.GetProperty("startDate").GetString().Should().Be("2022-01-01");
         body.GetProperty("endDate").ValueKind.Should().Be(JsonValueKind.Null);
     }
@@ -46,11 +46,11 @@ public class CreateExperienceTests(ApiFactory f) : IClassFixture<ApiFactory>
     {
         var c = await f.NewUserClientAsync();
 
-        var res = await c.PostAsJsonAsync(Url, new { title = "Dev", startDate = "2022-01-01" });
+        var res = await c.PostAsJsonAsync(Url, new { jobTitle = "Dev", startDate = "2022-01-01" });
 
         res.StatusCode.Should().Be(HttpStatusCode.Created);
         var body = await res.Json();
-        body.GetProperty("company").ValueKind.Should().Be(JsonValueKind.Null);
+        body.GetProperty("companyOrClient").ValueKind.Should().Be(JsonValueKind.Null);
         body.GetProperty("description").ValueKind.Should().Be(JsonValueKind.Null);
         body.GetProperty("endDate").ValueKind.Should().Be(JsonValueKind.Null);
     }
@@ -62,14 +62,14 @@ public class CreateExperienceTests(ApiFactory f) : IClassFixture<ApiFactory>
     public async Task Title_Required(string? title)
     {
         var c = await f.NewUserClientAsync();
-        var res = await c.PostAsJsonAsync(Url, Body(("title", title)));
+        var res = await c.PostAsJsonAsync(Url, Body(("jobTitle", title)));
         res.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-        (await res.Json()).HasErrorOn("title").Should().BeTrue();
+        (await res.Json()).HasErrorOn("jobTitle").Should().BeTrue();
     }
 
     [Theory]
-    [InlineData("title", 151)]
-    [InlineData("company", 151)]
+    [InlineData("jobTitle", 151)]
+    [InlineData("companyOrClient", 151)]
     [InlineData("description", 2001)]
     public async Task TextTooLong_Returns400(string field, int length)
     {
@@ -80,8 +80,8 @@ public class CreateExperienceTests(ApiFactory f) : IClassFixture<ApiFactory>
     }
 
     [Theory]
-    [InlineData("title", 150)]
-    [InlineData("company", 150)]
+    [InlineData("jobTitle", 150)]
+    [InlineData("companyOrClient", 150)]
     [InlineData("description", 2000)]
     public async Task TextAtMax_Accepted(string field, int length)
     {
@@ -128,7 +128,7 @@ public class CreateExperienceTests(ApiFactory f) : IClassFixture<ApiFactory>
     public async Task MoreThan50_Returns400()
     {
         var c = await f.NewUserClientAsync();
-        for (var i = 0; i < 50; i++) await CreateAsync(c, ("title", $"Job {i}"));
+        for (var i = 0; i < 50; i++) await CreateAsync(c, ("jobTitle", $"Job {i}"));
 
         var res = await c.PostAsJsonAsync(Url, Body());
 
