@@ -34,8 +34,8 @@ public sealed class ExperienceRegressionTests(RegressionApiFactory factory) : IC
         var body = await response.Content.ReadFromJsonAsync<JsonElement>();
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal(JsonValueKind.Array, body.ValueKind);
-        Assert.Empty(body.EnumerateArray());
+        Assert.Equal(JsonValueKind.Array, body.GetProperty("items").ValueKind);
+        Assert.Empty(body.GetProperty("items").EnumerateArray());
     }
 
     [Fact]
@@ -97,11 +97,11 @@ public sealed class ExperienceRegressionTests(RegressionApiFactory factory) : IC
 
         Assert.Equal(HttpStatusCode.OK, aliceListResponse.StatusCode);
         Assert.Equal(HttpStatusCode.OK, bobListResponse.StatusCode);
-        Assert.Equal(2, aliceList.GetArrayLength());
-        Assert.Equal("Current role", aliceList[0].GetProperty("jobTitle").GetString());
-        Assert.Equal("Past role", aliceList[1].GetProperty("jobTitle").GetString());
-        Assert.Equal(1, bobList.GetArrayLength());
-        Assert.Equal("Bob role", bobList[0].GetProperty("jobTitle").GetString());
+        Assert.Equal(2, aliceList.GetProperty("items").GetArrayLength());
+        Assert.Equal("Current role", aliceList.GetProperty("items")[0].GetProperty("jobTitle").GetString());
+        Assert.Equal("Past role", aliceList.GetProperty("items")[1].GetProperty("jobTitle").GetString());
+        Assert.Equal(1, bobList.GetProperty("items").GetArrayLength());
+        Assert.Equal("Bob role", bobList.GetProperty("items")[0].GetProperty("jobTitle").GetString());
     }
 
     [Fact]
@@ -151,8 +151,8 @@ public sealed class ExperienceRegressionTests(RegressionApiFactory factory) : IC
         Assert.Equal(HttpStatusCode.NotFound, update.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, delete.StatusCode);
         Assert.Equal(HttpStatusCode.OK, aliceListResponse.StatusCode);
-        Assert.Equal(1, aliceList.GetArrayLength());
-        Assert.Equal("Alice original", aliceList[0].GetProperty("jobTitle").GetString());
+        Assert.Equal(1, aliceList.GetProperty("items").GetArrayLength());
+        Assert.Equal("Alice original", aliceList.GetProperty("items")[0].GetProperty("jobTitle").GetString());
     }
 
     [Fact]
@@ -176,7 +176,7 @@ public sealed class ExperienceRegressionTests(RegressionApiFactory factory) : IC
         Assert.Equal(HttpStatusCode.BadRequest, update.StatusCode);
         Assert.True(error.GetProperty("errors").TryGetProperty("endDate", out _));
         Assert.Equal(HttpStatusCode.OK, listResponse.StatusCode);
-        Assert.Equal("Original role", list[0].GetProperty("jobTitle").GetString());
+        Assert.Equal("Original role", list.GetProperty("items")[0].GetProperty("jobTitle").GetString());
     }
 
     [Fact]
@@ -210,7 +210,7 @@ public sealed class ExperienceRegressionTests(RegressionApiFactory factory) : IC
         Assert.Equal(HttpStatusCode.NoContent, delete.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, deleteAgain.StatusCode);
         Assert.Equal(HttpStatusCode.OK, listResponse.StatusCode);
-        Assert.Empty(list.EnumerateArray());
+        Assert.Empty(list.GetProperty("items").EnumerateArray());
     }
 
     [Theory]

@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 namespace FreelanceRadar.Dtos;
 
 public record EducationRequest(string? Institution, string? Degree, string? FieldOfStudy, DateOnly? StartDate, DateOnly? GraduationDate, string? Description);
@@ -22,21 +24,16 @@ public record UserTrackResponse(int TrackId, string Name, string Slug, string Ex
 
 public record CvFileResponse(int Id, string OriginalFileName, string ContentType, long SizeBytes, DateTime CreatedAt);
 
-public record CvAnalysisResponse(int CvFileId, string Status, string? ErrorMessage, ExtractedProfileData? Data, DateTime? CompletedAt, DateTime? ConfirmedAt);
-
-public record ExtractedTrack(int TrackId, string? Level);
-public record ExtractedSkill(int SkillId, string? Level, decimal? YearsOfExperience);
-public record ExtractedExperience(string? Title, string? Company, DateOnly? StartDate, DateOnly? EndDate, string? Description);
-public record ExtractedEducation(string? Institution, string? Degree, string? FieldOfStudy, DateOnly? StartDate, DateOnly? GraduationDate);
-public record ExtractedCertification(string? CertificateName, string? IssuingOrganization, DateOnly? IssueDate);
+public record CvAnalysisResponse(string Status, ExtractedProfileData? ExtractedData, string? ErrorMessage, DateTime? CompletedAt, DateTime? ConfirmedAt);
 
 public record ExtractedProfileData(
-    string? ProfessionalSummary,
-    List<ExtractedTrack>? Tracks,
-    List<ExtractedSkill>? Skills,
-    List<ExtractedExperience>? Experiences,
-    List<ExtractedEducation>? Educations,
-    List<ExtractedCertification>? Certifications);
+    string? Summary,
+    List<JsonElement>? Tracks,
+    List<JsonElement>? Skills,
+    List<JsonElement>? Experiences,
+    List<JsonElement>? Education,
+    List<JsonElement>? Certifications,
+    List<JsonElement>? Projects);
 
 public record ConfirmCvRequest(ExtractedProfileData? Data);
 

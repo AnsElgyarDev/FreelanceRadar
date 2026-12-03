@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -232,12 +233,12 @@ public static class AuthTokenEndpoints
         });
     }
 
-    private static async Task<IResult> Logout(RefreshRequest request, AppDbContext db)
+    private static async Task<IResult> Logout(RefreshRequest request, ClaimsPrincipal principal, AppDbContext db)
     {
-        if (!string.IsNullOrWhiteSpace(request.RefreshToken))
+        if (principal.TryGetUserId(out var userId) && !string.IsNullOrWhiteSpace(request.RefreshToken))
         {
             var hash = TokenSecurity.Hash(request.RefreshToken.Trim());
-            var stored = await db.RefreshTokens.FirstOrDefaultAsync(t => t.TokenHash == hash);
+            var stored = await db.RefreshTokens.FirstOrDefaultAsync(t => t.TokenHash == hash && t.UserId == userId);
             if (stored is not null && stored.RevokedAt is null)
             {
                 stored.RevokedAt = DateTime.UtcNow;

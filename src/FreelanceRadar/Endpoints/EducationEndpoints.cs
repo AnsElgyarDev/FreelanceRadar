@@ -96,7 +96,7 @@ public static class EducationEndpoints
         db.Educations.Add(entity);
         await db.SaveChangesAsync();
 
-        return Results.Created($"/api/profile/me/educations/{entity.Id}", ToResponse(entity));
+        return Results.Created($"/profile/me/educations/{entity.Id}", ToResponse(entity));
     }
 
     private static async Task<IResult> Update(int id, EducationRequest request, ClaimsPrincipal principal, AppDbContext db)

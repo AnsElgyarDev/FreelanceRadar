@@ -96,7 +96,7 @@ public static class LanguageEndpoints
         db.UserLanguages.Add(entity);
         await db.SaveChangesAsync();
 
-        return Results.Created($"/api/profile/me/languages/{entity.Id}", ToResponse(entity));
+        return Results.Created($"/profile/me/languages/{entity.Id}", ToResponse(entity));
     }
 
     private static async Task<IResult> Update(int id, LanguageRequest request, ClaimsPrincipal principal, AppDbContext db)

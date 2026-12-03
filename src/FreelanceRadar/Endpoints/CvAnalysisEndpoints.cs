@@ -2,6 +2,7 @@ using System.Security.Claims;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using FreelanceRadar.Data;
+using FreelanceRadar.Dtos;
 using FreelanceRadar.Models;
 
 namespace FreelanceRadar.Endpoints;
@@ -20,11 +21,11 @@ public static class CvAnalysisEndpoints
 
     public static void Map(RouteGroupBuilder group)
     {
-        group.MapPost("/analysis", Start);
-        group.MapGet("/analysis", Get);
-        group.MapPut("/analysis", Update);
-        group.MapPost("/analysis/confirm", Confirm);
-        group.MapPost("/analysis/discard", Discard);
+        group.MapPost("/analysis", Start).Produces<CvAnalysisResponse>();
+        group.MapGet("/analysis", Get).Produces<CvAnalysisResponse>();
+        group.MapPut("/analysis", Update).Produces<CvAnalysisResponse>();
+        group.MapPost("/analysis/confirm", Confirm).Produces<CvAnalysisResponse>();
+        group.MapPost("/analysis/discard", Discard).Produces<CvAnalysisResponse>();
     }
 
     private static Guid? GetUserId(ClaimsPrincipal user) =>

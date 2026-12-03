@@ -155,6 +155,12 @@ public sealed class CvRegressionTests(RegressionApiFactory factory) : IClassFixt
         Assert.True(start.IsSuccessStatusCode);
         Assert.True(get.IsSuccessStatusCode);
         Assert.Equal("Completed", started.GetProperty("status").GetString());
+        Assert.True(started.TryGetProperty("extractedData", out var extractedData));
+        Assert.False(started.TryGetProperty("data", out _));
+        Assert.False(started.TryGetProperty("cvFileId", out _));
+        Assert.Equal(
+            new[] { "certifications", "education", "experiences", "projects", "skills", "summary", "tracks" },
+            extractedData.EnumerateObject().Select(property => property.Name).OrderBy(name => name, StringComparer.Ordinal));
         Assert.Equal("Completed", beforeReview.GetProperty("status").GetString());
         Assert.Equal("Regression summary for confirmed review.", reviewed.GetProperty("extractedData")
             .GetProperty("summary").GetString());

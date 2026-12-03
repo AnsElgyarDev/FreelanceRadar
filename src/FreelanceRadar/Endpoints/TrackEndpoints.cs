@@ -131,7 +131,7 @@ public static class TrackEndpoints
             return Results.Problem(statusCode: StatusCodes.Status409Conflict, title: "Track already added.");
         }
 
-        return Results.Created($"/api/profile/me/tracks/{track.Id}",
+        return Results.Created($"/profile/me/tracks/{track.Id}",
             new UserTrackResponse(track.Id, track.Name, track.Slug, ToExperienceLevel(level.Value)));
     }
 

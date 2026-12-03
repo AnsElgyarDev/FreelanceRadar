@@ -23,7 +23,7 @@ public class DeleteExperienceTests(ApiFactory f) : IClassFixture<ApiFactory>
         var res = await c.DeleteAsync($"{Url}/{id}");
 
         res.StatusCode.Should().Be(HttpStatusCode.NoContent);
-        (await (await c.GetAsync(Url)).Json()).GetArrayLength().Should().Be(0);
+        (await (await c.GetAsync(Url)).Json()).GetProperty("items").GetArrayLength().Should().Be(0);
     }
 
     [Fact]
@@ -56,7 +56,7 @@ public class DeleteExperienceTests(ApiFactory f) : IClassFixture<ApiFactory>
         var res = await other.DeleteAsync($"{Url}/{id}");
 
         res.StatusCode.Should().Be(HttpStatusCode.NotFound);
-        (await (await owner.GetAsync(Url)).Json()).GetArrayLength().Should().Be(1);
+        (await (await owner.GetAsync(Url)).Json()).GetProperty("items").GetArrayLength().Should().Be(1);
     }
 
     [Fact]
@@ -69,7 +69,7 @@ public class DeleteExperienceTests(ApiFactory f) : IClassFixture<ApiFactory>
         await c.DeleteAsync($"{Url}/{drop}");
 
         var list = await (await c.GetAsync(Url)).Json();
-        list.GetArrayLength().Should().Be(1);
-        list[0].GetProperty("id").GetInt32().Should().Be(keep);
+        list.GetProperty("items").GetArrayLength().Should().Be(1);
+        list.GetProperty("items")[0].GetProperty("id").GetInt32().Should().Be(keep);
     }
 }

@@ -34,8 +34,8 @@ public class UpdateExperienceTests(ApiFactory f) : IClassFixture<ApiFactory>
         body.GetProperty("endDate").GetString().Should().Be("2023-03-03");
 
         var list = await (await c.GetAsync(Url)).Json();
-        list.GetArrayLength().Should().Be(1);
-        list[0].GetProperty("jobTitle").GetString().Should().Be("Lead Developer");
+        list.GetProperty("items").GetArrayLength().Should().Be(1);
+        list.GetProperty("items")[0].GetProperty("jobTitle").GetString().Should().Be("Lead Developer");
     }
 
     [Fact]
@@ -76,7 +76,7 @@ public class UpdateExperienceTests(ApiFactory f) : IClassFixture<ApiFactory>
 
         res.StatusCode.Should().Be(HttpStatusCode.NotFound);
         var list = await (await owner.GetAsync(Url)).Json();
-        list[0].GetProperty("jobTitle").GetString().Should().Be("Original");
+        list.GetProperty("items")[0].GetProperty("jobTitle").GetString().Should().Be("Original");
     }
 
     [Theory]
@@ -103,6 +103,6 @@ public class UpdateExperienceTests(ApiFactory f) : IClassFixture<ApiFactory>
         res.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         (await res.Json()).HasErrorOn("endDate").Should().BeTrue();
         var list = await (await c.GetAsync(Url)).Json();
-        list[0].GetProperty("jobTitle").GetString().Should().Be("Original");
+        list.GetProperty("items")[0].GetProperty("jobTitle").GetString().Should().Be("Original");
     }
 }

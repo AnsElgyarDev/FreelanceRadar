@@ -64,4 +64,28 @@ public sealed class AuthLogoutRegressionTests(RegressionApiFactory factory) : IC
         Assert.Equal("Logged out.", body.GetProperty("message").GetString());
         Assert.Null(storedTokenRevokedAt);
     }
+
+    [Fact]
+    public async Task Logout_WithAnotherUsersRefreshToken_ReturnsSuccessWithoutRevokingIt()
+    {
+        var caller = await factory.RegisterAndLoginAsync("alice");
+        var otherUser = await factory.RegisterAndLoginAsync("bob");
+        using var client = factory.AuthenticatedClient(caller.AccessToken!);
+
+        var response = await client.PostAsJsonAsync("/api/auth/logout", new
+        {
+            refreshToken = otherUser.RefreshToken
+        });
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var tokenHash = TokenSecurity.Hash(otherUser.RefreshToken!);
+        var storedToken = await factory.WithDbAsync(db => db.RefreshTokens
+            .Where(token => token.TokenHash == tokenHash)
+            .Select(token => new { token.UserId, token.RevokedAt })
+            .SingleAsync());
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("Logged out.", body.GetProperty("message").GetString());
+        Assert.Equal(otherUser.Id, storedToken.UserId);
+        Assert.Null(storedToken.RevokedAt);
+    }
 }

@@ -10,6 +10,7 @@ namespace FreelanceRadar.Endpoints;
 public static class ExperienceEndpoints
 {
     private const int MaxPerUser = 50;
+    private const int MaxPageSize = 100;
 
     public static IEndpointRouteBuilder MapExperienceEndpoints(this IEndpointRouteBuilder app)
     {
@@ -17,7 +18,7 @@ public static class ExperienceEndpoints
             .WithTags("Profile: Experiences")
             .RequireAuthorization(Policies.AuthenticatedUser);
 
-        group.MapGet("/", GetAll).Produces<List<ExperienceResponse>>();
+        group.MapGet("/", GetAll).Produces<PagedResult<ExperienceResponse>>().ProducesValidationProblem();
         group.MapPost("/", Create).Produces<ExperienceResponse>(StatusCodes.Status201Created).ProducesValidationProblem();
         group.MapPut("/{id:int}", Update).Produces<ExperienceResponse>().ProducesValidationProblem().ProducesProblem(StatusCodes.Status404NotFound);
         group.MapDelete("/{id:int}", Remove).Produces(StatusCodes.Status204NoContent).ProducesProblem(StatusCodes.Status404NotFound);
@@ -45,16 +46,32 @@ public static class ExperienceEndpoints
     private static ExperienceResponse ToResponse(Experience e) =>
         new(e.Id, e.Title, e.Company, e.StartDate, e.EndDate, e.Description);
 
-    private static async Task<IResult> GetAll(ClaimsPrincipal principal, AppDbContext db)
+    private static async Task<IResult> GetAll(
+        ClaimsPrincipal principal,
+        AppDbContext db,
+        int page = 1,
+        int pageSize = 20)
     {
         if (!principal.TryGetUserId(out var userId)) return Results.Unauthorized();
 
-        var items = await db.Experiences.AsNoTracking()
+        var v = new FieldErrors();
+        if (page < 1) v.Add("page", "page must be at least 1.");
+        if (pageSize is < 1 or > MaxPageSize) v.Add("pageSize", $"pageSize must be between 1 and {MaxPageSize}.");
+        if (pageSize > 0 && page > int.MaxValue / pageSize)
+            v.Add("page", "page is too large.");
+        if (v.HasErrors) return v.ToResult();
+
+        var query = db.Experiences.AsNoTracking()
             .Where(e => e.UserId == userId)
             .OrderByDescending(e => e.StartDate)
+            .ThenByDescending(e => e.Id);
+        var totalCount = await query.CountAsync();
+        var items = await query
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .Select(e => new ExperienceResponse(e.Id, e.Title, e.Company, e.StartDate, e.EndDate, e.Description))
             .ToListAsync();
-        return Results.Ok(items);
+        return Results.Ok(new PagedResult<ExperienceResponse>(items, page, pageSize, totalCount));
     }
 
     private static async Task<IResult> Create(ExperienceRequest request, ClaimsPrincipal principal, AppDbContext db)

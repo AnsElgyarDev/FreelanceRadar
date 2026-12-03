@@ -96,7 +96,7 @@ public static class CertificationEndpoints
         db.Certifications.Add(entity);
         await db.SaveChangesAsync();
 
-        return Results.Created($"/api/profile/me/certifications/{entity.Id}", ToResponse(entity));
+        return Results.Created($"/profile/me/certifications/{entity.Id}", ToResponse(entity));
     }
 
     private static async Task<IResult> Update(int id, CertificationRequest request, ClaimsPrincipal principal, AppDbContext db)
