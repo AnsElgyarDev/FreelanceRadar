@@ -6,7 +6,7 @@ FreelanceRadar is a mobile-first product that helps freelancers find the right p
 
 ![Platform](https://img.shields.io/badge/platform-ASP.NET%20Core-512BD4)
 ![Database](https://img.shields.io/badge/database-SQL%20Server-CC2927)
-![Docs](https://img.shields.io/badge/API%20docs-Scalar%20%2B%20Swagger-blue)
+![Docs](https://img.shields.io/badge/API%20docs-Scalar-blue)
 
 ---
 
