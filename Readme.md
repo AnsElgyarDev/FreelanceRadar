@@ -4,10 +4,9 @@
 
 FreelanceRadar is a mobile-first product that helps freelancers find the right projects, decide which ones are worth applying to, write better proposals, and keep track of every application in one place. This repository contains the **backend API**, built with ASP.NET Core Minimal APIs and SQL Server. It is a college team project.
 
-![Status](https://img.shields.io/badge/status-in%20development-orange)
 ![Platform](https://img.shields.io/badge/platform-ASP.NET%20Core-512BD4)
 ![Database](https://img.shields.io/badge/database-SQL%20Server-CC2927)
-![Docs](https://img.shields.io/badge/API%20docs-Scalar-blue)
+![Docs](https://img.shields.io/badge/API%20docs-Scalar%20%2B%20Swagger-blue)
 
 ---
 
@@ -19,169 +18,149 @@ FreelanceRadar is a mobile-first product that helps freelancers find the right p
 4. [Tech stack](#4-tech-stack)
 5. [Database design](#5-database-design)
 6. [Authentication and security](#6-authentication-and-security)
-7. [API reference (implemented)](#7-api-reference-implemented)
+7. [API overview](#7-api-overview)
 8. [Validation rules](#8-validation-rules)
-9. [Planned product modules](#9-planned-product-modules)
-10. [AI design (planned)](#10-ai-design-planned)
-11. [Freelance platform integration policy (planned)](#11-freelance-platform-integration-policy-planned)
-12. [Getting started](#12-getting-started)
-13. [Configuration reference](#13-configuration-reference)
-14. [CORS and frontend integration](#14-cors-and-frontend-integration)
-15. [Project structure](#15-project-structure)
-16. [Testing](#16-testing)
-17. [Troubleshooting](#17-troubleshooting)
-18. [Roadmap](#18-roadmap)
-19. [Team and contributing](#19-team-and-contributing)
-20. [License](#20-license)
+9. [AI design](#9-ai-design)
+10. [Freelance platform integration policy](#10-freelance-platform-integration-policy)
+11. [Getting started](#11-getting-started)
+12. [Configuration reference](#12-configuration-reference)
+13. [CORS and frontend integration](#13-cors-and-frontend-integration)
+14. [Project structure](#14-project-structure)
+15. [Testing](#15-testing)
+16. [Troubleshooting](#16-troubleshooting)
+17. [Known limitations](#17-known-limitations)
+18. [Team](#18-team)
 
 ---
 
 ## 1. Product vision
 
-Freelancers lose time scrolling through several marketplaces, guessing which projects are worth their effort, and rewriting similar proposals. FreelanceRadar is designed to solve that in one place.
+Freelancers lose time scrolling through several marketplaces, guessing which projects are worth their effort, and rewriting similar proposals. FreelanceRadar solves that in one place.
 
-The target product covers this user journey:
+The product covers this user journey:
 
 1. Create an account and sign in.
-2. Build a professional profile: personal info, professional tracks, skills, work experience, and portfolio projects.
-3. Upload a CV, review the extracted data, and confirm it.
-4. Connect freelance platforms (Freelancer.com, Upwork, Mostaql, Nafezly, Khamsat).
-5. Open the radar dashboard and browse opportunities from all platforms in one unified model.
-6. See an AI match score and an AI opportunity score (0 to 100) for each opportunity, with client and project intelligence.
-7. Generate proposals in three styles with the AI proposal generator, then review and edit them.
-8. Ask the AI freelance assistant for advice, proposal improvements, or opportunity evaluation.
-9. Save opportunities and track every application, whether it was sent through FreelanceRadar or directly on a platform.
-10. Receive notifications and manage settings.
-
-> **Important:** the backend is being built in phases. Section 2 states exactly what works today and what is only planned. Nothing in the planned list should be treated as available.
+2. Build a professional profile: personal info, professional tracks, skills, education, certifications, languages, work experience, and portfolio projects.
+3. Upload a CV and review the analysis.
+4. Browse platforms and opportunities in one unified model.
+5. See a match score and an AI opportunity score for each opportunity, with client intelligence and prioritization.
+6. Generate proposals with the AI proposal generator, then review and edit versions.
+7. Ask the AI assistant for advice, proposal improvements, or opportunity evaluation.
+8. Save opportunities and track every application, whether it was sent through FreelanceRadar or directly on a platform.
+9. See everything on a dashboard.
 
 ---
 
 ## 2. Feature status
 
-| Area          | Feature                                                                        | Status                                   |
-| ------------- | ------------------------------------------------------------------------------ | ---------------------------------------- |
-| Auth          | Register, login (JWT)                                                          | Implemented                              |
-| Auth          | Refresh token, logout, email verification, password reset                      | Planned                                  |
-| Users         | Current user, admin user list                                                  | Implemented                              |
-| Catalog       | Categories and skills library (public)                                         | Implemented                              |
-| Profile       | Basic profile, categories, skills with levels                                  | Implemented                              |
-| Profile       | Work experiences (CRUD)                                                        | Implemented                              |
-| Profile       | Portfolio projects (CRUD)                                                      | Implemented                              |
-| Profile       | Server-side profile completion score                                           | Implemented                              |
-| Profile       | Professional tracks with per-track level, education, certifications, languages | Planned                                  |
-| Profile       | CV upload and analysis                                                         | Planned                                  |
-| Platforms     | Platform metadata and per-user connections                                     | Planned                                  |
-| Opportunities | Unified opportunity model, search, filters, pagination                         | Planned                                  |
-| AI            | Opportunity matching and AI opportunity score                                  | Planned                                  |
-| AI            | Proposal generator and AI assistant                                            | Planned                                  |
-| Tracking      | Saved opportunities and unified application tracker                            | Planned                                  |
-| Engagement    | Notifications and user settings                                                | Planned                                  |
-| Dashboard     | Radar dashboard API and career intelligence                                    | Planned                                  |
-| Quality       | Automated tests project                                                        | Implemented (see [Testing](#16-testing)) |
+| Area | Feature | Status |
+| --- | --- | --- |
+| Auth | Register, login, refresh token, logout, email verification, password reset | Implemented |
+| Users | Current user, admin user list | Implemented |
+| Catalog | Categories, skills, skills catalog, professional tracks | Implemented |
+| Profile | Basic profile, categories, skills with levels | Implemented |
+| Profile | Experiences, portfolios, education, certifications, languages, tracks | Implemented |
+| Profile | Server-side profile completion score | Implemented |
+| CV | Upload, get, download, delete | Implemented |
+| CV | Analysis review (draft, edit, confirm, discard) | In progress: analysis starts as an empty draft, no real extraction yet |
+| Platforms | Platform directory and the user's connections (read-only) | Implemented |
+| Opportunities | Search, filters, sorting, pagination, recommended, new, stats, detail | Implemented |
+| Saved | Save, list, status, remove | Implemented |
+| Applications | Tracker, manual applications, stats, status and notes | Implemented |
+| Preferences | Get and update, with defaults | Implemented |
+| Matching | Match analysis and refresh | Implemented |
+| AI | Opportunity intelligence, prioritization | Implemented |
+| AI | Proposal generator with versions, AI assistant | Implemented |
+| Dashboard | Summary endpoint | Implemented |
+| Quality | Automated integration tests | Implemented |
+| Engagement | Notifications | Not built |
+| Settings | Account settings (change email, change password, photo, delete account) | Not built |
+| Platforms | Connect, disconnect, sync | Not built |
+| AI | Proposal performance learning | Not built |
 
 ---
 
 ## 3. Architecture
 
-The backend uses ASP.NET Core **Minimal APIs**. Endpoints are grouped by feature and mapped through extension methods, for example `MapAuthEndpoints`.
+The backend uses ASP.NET Core **Minimal APIs**. Endpoints are grouped by feature and mapped through extension methods.
 
 ```mermaid
 flowchart LR
-    Client[Frontend client] -->|HTTPS + JSON| MW[Middleware: exception handling, CORS, authentication, authorization]
+    Client[Frontend client] -->|HTTP + JSON| MW[Middleware: exception handling, CORS, authentication, authorization]
     MW --> EP[Endpoint groups]
     EP --> VAL[Validation helpers]
     EP --> SVC[Services]
     EP --> DB[(AppDbContext / EF Core)]
     SVC --> DB
+    SVC --> AI[AI provider: Gemini]
     DB --> SQL[(SQL Server)]
 ```
 
-| Layer     | Folder      | Responsibility                                                 |
-| --------- | ----------- | -------------------------------------------------------------- |
-| Endpoints | `Endpoints` | Route groups, request and response records, HTTP results       |
-| Data      | `Data`      | `AppDbContext`, EF Core configuration, migrations, seed data   |
-| Models    | `Models`    | Database entities (User, FreelancerProfile, Skill, and others) |
-| Services  | `Services`  | Business services such as token creation (`ITokenService`)     |
-| Helpers   | `Helpers`   | Shared helpers such as `FieldErrors` and `ProfileCompletion`   |
+| Layer | Folder | Responsibility |
+| --- | --- | --- |
+| Endpoints | `Endpoints` | Route groups, request and response records, HTTP results |
+| Data | `Data` | `AppDbContext`, EF Core configuration, migrations, seed data |
+| Models | `Models` | Database entities |
+| Services | `Services` | Business services: tokens, email sender, profile completion, matching, AI |
+| Helpers | `Helpers` | Shared helpers such as `FieldErrors` and the current user helper |
 
 ### Design decisions
 
-- **Minimal APIs with grouped routes.** Each feature maps its own group under `/api`, which keeps `Program.cs` small.
-- **Entities are never returned directly.** Endpoints return anonymous or dedicated response objects, so `PasswordHash` is never exposed.
+- **Minimal APIs with grouped routes.** Each feature maps its own group, which keeps `Program.cs` small.
+- **Entities are never returned directly.** Endpoints return dedicated response records, so `PasswordHash` is never exposed.
 - **Ownership by token.** All `me` endpoints use the user id from the JWT. A resource owned by someone else returns 404, the same as a missing one.
-- **Server-owned business rules.** Profile completion is calculated on the server. The frontend must not recalculate it.
+- **Server-owned business rules.** Profile completion and matching are calculated on the server. The frontend must not recalculate them.
 - **Consistent errors.** Validation failures return `application/problem+json` with an `errors` object keyed by field name.
+- **AI never blocks the core product.** Matching and prioritization are deterministic. Intelligence returns a deterministic result even when the AI provider fails.
 
 ---
 
 ## 4. Tech stack
 
-| Technology                                    | Purpose                       | Where used                                                         |
-| --------------------------------------------- | ----------------------------- | ------------------------------------------------------------------ |
-| ASP.NET Core Minimal APIs                     | HTTP API                      | `Endpoints`, `Program.cs`                                          |
-| Entity Framework Core                         | ORM and migrations            | `Data`, all endpoints                                              |
-| SQL Server                                    | Relational database           | `Microsoft.Data.SqlClient`, unique-constraint handling on register |
-| JWT Bearer (HS256)                            | Authentication                | `ITokenService`, authorization middleware                          |
-| ASP.NET Core Identity `IPasswordHasher<User>` | Password hashing              | Register and login                                                 |
-| OpenAPI and Scalar                            | Interactive API documentation | Development only                                                   |
-| .NET user-secrets                             | Local secret storage          | Development configuration                                          |
-| Docker                                        | Containerization              | `Dockerfile` at the repository root                                |
+| Technology | Purpose |
+| --- | --- |
+| .NET 10, ASP.NET Core Minimal APIs | HTTP API |
+| Entity Framework Core | ORM and migrations |
+| SQL Server | Relational database |
+| JWT Bearer (HS256) with refresh tokens | Authentication |
+| ASP.NET Core Identity `IPasswordHasher<User>` | Password hashing |
+| Gemini | AI provider |
+| OpenAPI, Swagger and Scalar | Interactive API documentation (Development only) |
+| .NET user-secrets | Local secret storage |
+| Integration tests on SQL Server | Automated tests |
+| Docker | Containerization |
 
-TODO: .NET target version, exact package list and versions (from the `.csproj` files).
-TODO: purpose of `EncryptionSettings:Key` (the app requires it, but its use is not documented yet).
-
-Input validation is currently written manually with the `FieldErrors` helper plus regular expressions, not with a validation library.
+Input validation is written with the `FieldErrors` helper plus regular expressions, not with a validation library.
 
 ---
 
 ## 5. Database design
 
-### Implemented schema
+The schema is managed with EF Core migrations, and seed data fills the catalog tables. Column-level detail lives in the `Models` folder and the entity configurations in `Data`.
 
-```mermaid
-erDiagram
-    Users ||--o| FreelancerProfiles : has
-    Users ||--o{ Experiences : has
-    Users ||--o{ Portfolios : has
-    Users ||--o{ RefreshTokens : has
-    Users ||--o{ UserCategories : selects
-    Users ||--o{ UserSkills : has
-    Categories ||--o{ UserCategories : chosen_in
-    Categories ||--o{ SkillCategory : groups
-    Skills ||--o{ SkillCategory : belongs_to
-    Skills ||--o{ UserSkills : used_in
-    RefreshTokens ||--o| RefreshTokens : replaced_by
-```
-
-| Table              | Purpose                                           | Key columns                                                                                                                                                      |
-| ------------------ | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Users              | Account, credentials, role                        | Id (GUID), Email (unique, lowercase), PasswordHash, Role, IsActive, LastLoginAt, CreatedAt                                                                       |
-| FreelancerProfiles | One profile per user                              | Id, UserId, FullName, Headline, Bio, Country, YearsOfExperience, ExperienceLevel, PreferredBudgetMin, PreferredBudgetMax, PreferredCurrency, PreferredBudgetType |
-| Experiences        | Work history                                      | Id, UserId, Title, Company, StartDate, EndDate, Description                                                                                                      |
-| Portfolios         | Portfolio projects                                | Id, UserId, Title, Description, ProjectUrl, ImageUrl, CompletedAt                                                                                                |
-| Categories         | Skill and work categories                         | Id, Name, Slug                                                                                                                                                   |
-| Skills             | Skills library (only active skills are exposed)   | Id, Name, NormalizedName, IsActive                                                                                                                               |
-| SkillCategory      | Many-to-many between skills and categories        | SkillId, CategoryId                                                                                                                                              |
-| UserCategories     | Categories a user selects                         | UserId, CategoryId                                                                                                                                               |
-| UserSkills         | Skills a user has, with level                     | UserId, SkillId, Level, YearsOfExperience                                                                                                                        |
-| RefreshTokens      | Token storage structure (no endpoint uses it yet) | Id, UserId, TokenHash, ExpiresAt, CreatedAt, CreatedByIp                                                                                                         |
+| Group | Entities |
+| --- | --- |
+| Accounts | User, EmailVerificationToken, PasswordResetToken, RefreshToken |
+| Profile | FreelancerProfile, Experience, Portfolio, Education, Certification, UserLanguage |
+| Catalog | Category, Skill, SkillCategory (junction), ProfessionalTrack |
+| Profile links | UserCategory, UserSkill (with level and years), UserProfessionalTrack (with level) |
+| CV | CvFile, CvAnalysis |
+| Platforms | Platform, UserPlatformConnection |
+| Opportunities | Opportunity, OpportunitySkill, Client |
+| Tracking | SavedOpportunity, Application |
+| Preferences | UserPreference |
+| Matching | MatchResult (cached) |
+| AI | Proposal, ProposalGeneration, AssistantConversation, AssistantMessage |
 
 Notes:
 
-- Category and skill ids come from database seed data. Clients must load them from the API and never hard-code ids.
-- The `RefreshTokens` table exists in the model, but no refresh or logout endpoint exists yet.
-- TODO: confirm the full column lists of `FreelancerProfiles`, `Experiences`, `Portfolios` and `RefreshTokens` from the entity classes.
-
-### Planned entities
-
-Opportunities, Clients, PlatformConnections, SavedOpportunities, Proposals, Applications, Notifications, AssistantConversations, AssistantMessages, UserPreferences, and professional tracks, education, certifications, and languages. See [Planned product modules](#9-planned-product-modules).
+- Category, skill and track ids come from seed data. Clients must load them from the API and never hard-code ids.
+- Experience uses `jobTitle` and `companyOrClient` in the API, while the model keeps `Title` and `Company`.
+- Years of experience are stored as decimals with one fractional digit.
 
 ---
 
 ## 6. Authentication and security
-
-### Flow
 
 ```mermaid
 sequenceDiagram
@@ -190,368 +169,157 @@ sequenceDiagram
     participant D as Database
     C->>A: POST /api/auth/register
     A->>D: Validate, hash password, save user and profile
-    A-->>C: 200 user summary
+    A-->>C: 200 user summary, verification email sent
     C->>A: POST /api/auth/login
     A->>D: Find user by lowercase email, verify hash
-    A-->>C: 200 token and expiresAt
+    A-->>C: 200 token, expiresAt, refreshToken
     C->>A: Request with Authorization Bearer token
     A-->>C: Protected resource
+    C->>A: POST /api/auth/refresh
+    A-->>C: New token pair, old refresh token revoked
 ```
 
-| Topic          | Behavior                                                                                                                                     |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Registration   | Creates a user and a profile with `fullName` and `country`. It does not log the user in.                                                     |
-| Passwords      | Hashed with ASP.NET Core Identity `IPasswordHasher<User>`. Never stored or returned in plain text.                                           |
+| Topic | Behavior |
+| --- | --- |
+| Registration | Creates a user and a profile with `fullName` and `country`. It does not log the user in and it sends a verification email. |
+| Passwords | Hashed with ASP.NET Core Identity. Never stored or returned in plain text. |
 | Password rules | 8 to 128 characters with lowercase, uppercase, digit, and a special character. Rejected if it contains the part of the email before the `@`. |
-| Login          | Returns the same `401` message for an unknown email and a wrong password.                                                                    |
-| JWT            | HS256, lifetime 60 minutes (`Jwt:ExpiryMinutes`), zero clock skew, issuer `FreelanceRadar`, audience `FreelanceRadar.Clients`.               |
-| Claims         | User id (`NameIdentifier`), email, and role (`User` or `Admin`), using long .NET claim URIs.                                                 |
-| Expiry         | There is no refresh endpoint. On `401` the client sends the user back to login.                                                              |
-| Roles          | `User` and `Admin`. Only `GET /api/users/` requires `Admin`.                                                                                 |
-| Secrets        | `Jwt:Key` and `EncryptionSettings:Key` are kept in user-secrets. `appsettings.json` contains no real secrets.                                |
-
-Known gaps: login does not check `isActive` or `isEmailVerified`, and there is no rate limiting, password reset, or email verification endpoint yet.
+| Login | Returns `401` for an unknown email or a wrong password, and `403` for an inactive account. Unverified email does not block login. |
+| JWT | HS256, access token lifetime set by `Jwt:ExpiryMinutes`. |
+| Refresh tokens | Rotate on every refresh. Reusing a revoked token revokes the user's remaining active tokens. |
+| Logout | Requires a valid access token and revokes the matching refresh token. |
+| Password reset | Reset revokes all active refresh tokens for the user. |
+| Roles | `User` and `Admin`. Only `GET /api/users/` requires `Admin`. |
+| Secrets | `Jwt:Key` and `EncryptionSettings:Key` are kept in user-secrets. `appsettings.json` contains no real secrets. |
 
 ---
 
-## 7. API reference (implemented)
+## 7. API overview
 
-### Conventions
+This is a summary. The full request and response details, DTOs, enums and examples are in [docs/FRONTEND_API_CONTRACT.md](docs/FRONTEND_API_CONTRACT.md).
 
-| Item             | Value                                                             |
-| ---------------- | ----------------------------------------------------------------- |
-| Base URL (http)  | `http://localhost:5137`                                           |
-| Base URL (https) | `https://localhost:7163`                                          |
-| Route prefix     | `/api`                                                            |
-| Format           | JSON, `camelCase` property names                                  |
-| Auth header      | `Authorization: Bearer <token>`                                   |
-| Enums            | Sent and received as case-sensitive strings                       |
-| Dates            | `yyyy-MM-dd` for dates, UTC ISO 8601 ending in `Z` for timestamps |
-| Ids              | User id is a GUID. All other ids are integers.                    |
-| Nulls            | Optional fields come back as `null` and are never omitted         |
-| Text input       | Trimmed. Empty or whitespace-only means not provided.             |
+Most routes live under `/api`. Profile credentials (education, certifications, languages) and tracks are mapped without the `/api` prefix, and the contract lists the exact path of each one.
 
-### Endpoint summary
+| Area | Main endpoints |
+| --- | --- |
+| Auth | `POST /api/auth/register`, `/login`, `/verify-email`, `/resend-verification`, `/forgot-password`, `/reset-password`, `/refresh`, `/logout` |
+| Users | `GET /api/users/me`, `GET /api/users/` (Admin) |
+| Catalog | `GET /api/categories`, `/api/skills`, `/api/skills/catalog`, `/tracks/` |
+| Profile | `GET/PUT /api/profile/me/`, `PUT /api/profile/me/categories`, `PUT /api/profile/me/skills` |
+| Profile sections | Experiences, portfolios, education, certifications, languages and tracks, each with list, create, update and delete |
+| CV | `POST/GET/DELETE /api/cv/`, `GET /api/cv/file`, and the analysis routes under `/api/cv/analysis` |
+| Platforms | `GET /api/platforms/`, `GET /api/profile/me/platform-connections/` |
+| Opportunities | `GET /api/opportunities/`, `/recommended`, `/new`, `/stats`, `/{id}`, `/{id}/skills`, `/{id}/source`, `/prioritized`, `/{id}/priority` |
+| Saved | `GET/POST /api/saved-opportunities/`, `GET /{opportunityId}/status`, `DELETE /{opportunityId}` |
+| Applications | `GET/POST /api/applications/`, `POST /manual`, `GET /stats`, `GET /{id}`, `PUT /{id}/status`, `PUT /{id}/notes`, `DELETE /{id}` |
+| Preferences | `GET/PUT /api/preferences/` |
+| Matching | `GET /api/matching/`, `POST /api/matching/refresh`, `GET /api/matching/{opportunityId}` |
+| Intelligence | `GET /api/intelligence/opportunities/{opportunityId}/score`, `/factors`, `/client` |
+| Proposals | `POST /api/proposals/generate`, `GET /{proposalId}`, `GET /{proposalId}/versions`, `PUT /{proposalId}`, `POST /{proposalId}/regenerate`, `POST /{proposalId}/save` |
+| Assistant | Conversations and messages under `/api/assistant/conversations` |
+| Dashboard | `GET /api/dashboard/` |
+| Health | `GET /health` |
 
-| Method | Path                               | Auth  | Success                   |
-| ------ | ---------------------------------- | ----- | ------------------------- |
-| POST   | `/api/auth/register`               | None  | 200                       |
-| POST   | `/api/auth/login`                  | None  | 200                       |
-| GET    | `/api/categories`                  | None  | 200                       |
-| GET    | `/api/skills`                      | None  | 200                       |
-| GET    | `/api/skills/catalog`              | None  | 200                       |
-| GET    | `/api/users/me`                    | User  | 200                       |
-| GET    | `/api/users/`                      | Admin | 200                       |
-| GET    | `/api/profile/me`                  | User  | 200                       |
-| PUT    | `/api/profile/me`                  | User  | 201 first time, 200 after |
-| PUT    | `/api/profile/me/categories`       | User  | 200                       |
-| PUT    | `/api/profile/me/skills`           | User  | 200                       |
-| GET    | `/api/profile/me/experiences`      | User  | 200                       |
-| POST   | `/api/profile/me/experiences`      | User  | 201                       |
-| PUT    | `/api/profile/me/experiences/{id}` | User  | 200                       |
-| DELETE | `/api/profile/me/experiences/{id}` | User  | 204                       |
-| GET    | `/api/profile/me/portfolios`       | User  | 200                       |
-| POST   | `/api/profile/me/portfolios`       | User  | 201                       |
-| PUT    | `/api/profile/me/portfolios/{id}`  | User  | 200                       |
-| DELETE | `/api/profile/me/portfolios/{id}`  | User  | 204                       |
+Conventions:
+
+- JSON uses camelCase property names, and dates are ISO-8601 strings.
+- Lists are paged with `page` and `pageSize` (default 20, maximum 100). The response shape is `items`, `page`, `pageSize`, `totalCount`, `totalPages`, `hasNextPage`, `hasPreviousPage`.
+- Protected endpoints need `Authorization: Bearer <token>`.
+- Create endpoints return `201` with a `Location` header. Delete endpoints return `204`.
 
 ### Error format
-
-Validation errors (400):
 
 ```json
 {
   "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
   "title": "One or more validation errors occurred.",
   "status": 400,
-  "errors": {
-    "fullName": ["fullName is required."],
-    "skills[1].skillId": ["skillId is required."]
-  }
+  "errors": { "email": ["Email is required."] },
+  "traceId": "00-..."
 }
 ```
 
-Other problems (401 on login, 404, 409) use `application/problem+json` with a `title`:
-
-```json
-{ "type": "...", "title": "Email is already registered.", "status": 409 }
-```
-
-| Case                                               | Status | Body                                               |
-| -------------------------------------------------- | ------ | -------------------------------------------------- |
-| Malformed JSON, wrong type, bad date, missing body | 400    | `title`, `status`, `detail`, `instance`, `traceId` |
-| Unexpected server error                            | 500    | `title`, `status`, `detail`, `instance`, `traceId` |
-| Missing, invalid or expired token                  | 401    | Usually empty body                                 |
-| Valid token without the Admin role                 | 403    | Usually empty body                                 |
-
-### Auth
-
-**POST `/api/auth/register`**
-
-```json
-{
-  "fullName": "Anas El-Gayar",
-  "email": "a@example.com",
-  "password": "Test@1234",
-  "country": "Egypt"
-}
-```
-
-Response 200:
-
-```json
-{
-  "id": "3f2c0a9e-0000-0000-0000-000000000000",
-  "email": "a@example.com",
-  "fullName": "Anas El-Gayar",
-  "isEmailVerified": false,
-  "isProfileCompleted": false,
-  "profileCompletionPercentage": 0
-}
-```
-
-Errors: 400 (keys `fullName`, `country`, `email`, `password`), 409 `Email is already registered.`
-
-**POST `/api/auth/login`**
-
-```json
-{ "email": "a@example.com", "password": "Test@1234" }
-```
-
-Response 200:
-
-```json
-{ "token": "<jwt>", "expiresAt": "2026-11-27T12:21:00Z" }
-```
-
-Error: 401 `Invalid email or password.`
-
-### Catalog (public)
-
-| Endpoint                  | Description                                                 | Response shape                                          |
-| ------------------------- | ----------------------------------------------------------- | ------------------------------------------------------- |
-| GET `/api/categories`     | All categories ordered by id                                | `[{ "id", "name", "slug" }]`                            |
-| GET `/api/skills`         | Active skills, optional `categoryId` query, ordered by name | `[{ "id", "name", "categories": [...] }]`               |
-| GET `/api/skills/catalog` | Skills grouped by category                                  | `[{ "category": {...}, "skills": [{ "id", "name" }] }]` |
-
-### Users
-
-| Endpoint                  | Response                       |
-| ------------------------- | ------------------------------ |
-| GET `/api/users/me`       | `{ "id", "email", "role" }`    |
-| GET `/api/users/` (Admin) | Array of `{ id, email, role }` |
-
-### Profile
-
-`GET /api/profile/me` returns the profile object:
-
-| Field                       | Type           | Notes                                                                                  |
-| --------------------------- | -------------- | -------------------------------------------------------------------------------------- |
-| id                          | int            | Profile id, not the user id                                                            |
-| fullName                    | string         |                                                                                        |
-| headline                    | string or null |                                                                                        |
-| bio                         | string or null |                                                                                        |
-| country                     | string or null |                                                                                        |
-| yearsOfExperience           | number or null |                                                                                        |
-| experienceLevel             | string or null | `Junior`, `Mid`, `Senior`, `Expert`                                                    |
-| preferredBudgetMin          | number or null |                                                                                        |
-| preferredBudgetMax          | number or null |                                                                                        |
-| preferredCurrency           | string or null | 3 uppercase letters                                                                    |
-| preferredBudgetType         | string         | `Any`, `Fixed`, `Hourly`. Default `Any`.                                               |
-| categories                  | array          | Ordered by id                                                                          |
-| skills                      | array          | Ordered by skill name                                                                  |
-| experiences                 | array          | Newest `startDate` first                                                               |
-| portfolios                  | array          | Newest `completedAt` first                                                             |
-| createdAt, updatedAt        | string         | UTC ISO 8601                                                                           |
-| profileCompletionPercentage | int            | 0 to 100                                                                               |
-| isProfileCompleted          | bool           | True when the percentage is 80 or more                                                 |
-| completionSections          | object         | `personalInfo`, `skillsOrCv`, `experience`, `portfolio`, `workPreferences` as booleans |
-
-Profile completion is calculated on the server:
-
-| Section         | Weight | True when                                             |
-| --------------- | ------ | ----------------------------------------------------- |
-| personalInfo    | 10     | fullName, headline, country and bio are all non-empty |
-| skillsOrCv      | 30     | At least 1 skill                                      |
-| experience      | 20     | At least 1 experience                                 |
-| portfolio       | 20     | At least 1 portfolio item                             |
-| workPreferences | 10     | `preferredBudgetMin` or `preferredBudgetMax` is set   |
-
-Percentage is `earned * 100 / 90`, rounded down.
-
-**PUT `/api/profile/me`** creates or fully replaces the basic fields. Omitted fields become `null` and `preferredBudgetType` resets to `Any`. It returns 201 the first time and 200 after.
-
-**PUT `/api/profile/me/categories`** replaces the whole set:
-
-```json
-{ "categoryIds": [1, 3] }
-```
-
-Rules: required, maximum 20, no duplicates, every id must exist.
-
-**PUT `/api/profile/me/skills`** replaces the whole set:
-
-```json
-{ "skills": [{ "skillId": 1, "level": "Expert", "yearsOfExperience": 5 }] }
-```
-
-Rules: maximum 100 items, no duplicates, skill must be active. Levels: `Beginner`, `Intermediate`, `Advanced`, `Expert`.
-
-### Experiences
-
-Base path `/api/profile/me/experiences`, maximum 50 per user.
-
-```json
-{
-  "id": 1,
-  "title": "Backend Developer",
-  "company": "Acme",
-  "startDate": "2024-01-01",
-  "endDate": null,
-  "description": "Built REST APIs."
-}
-```
-
-`endDate: null` means the current job.
-
-| Call           | Success                    | Errors                                |
-| -------------- | -------------------------- | ------------------------------------- |
-| GET `/`        | 200 list                   | 401                                   |
-| POST `/`       | 201 with `Location` header | 400, 401                              |
-| PUT `/{id}`    | 200                        | 400, 401, 404 `Experience not found.` |
-| DELETE `/{id}` | 204                        | 401, 404 `Experience not found.`      |
-
-### Portfolios
-
-Base path `/api/profile/me/portfolios`, maximum 50 per user.
-
-```json
-{
-  "id": 1,
-  "title": "E-Commerce API",
-  "description": "...",
-  "projectUrl": "https://github.com/x/y",
-  "imageUrl": null,
-  "completedAt": "2024-06-15"
-}
-```
-
-`imageUrl` is a URL only. There is no image upload endpoint.
-
-| Call           | Success                    | Errors                                    |
-| -------------- | -------------------------- | ----------------------------------------- |
-| GET `/`        | 200 list                   | 401                                       |
-| POST `/`       | 201 with `Location` header | 400, 401                                  |
-| PUT `/{id}`    | 200                        | 400, 401, 404 `Portfolio item not found.` |
-| DELETE `/{id}` | 204                        | 401, 404 `Portfolio item not found.`      |
-
-### Current limitations
-
-- No pagination, filtering, or search on list endpoints. Lists are returned whole.
-- No file upload, password reset, email verification, or rate limiting.
-- Seed ids for categories and skills must not be hard-coded.
+Some `401` responses from the authentication middleware have no body.
 
 ---
 
 ## 8. Validation rules
 
-| Endpoint   | Field                                  | Rule                                                                                                         |
-| ---------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Register   | fullName                               | Required, 2 to 100 characters                                                                                |
-| Register   | email                                  | Required, valid format, maximum 254 characters, part before `@` maximum 64, stored lowercase                 |
-| Register   | password                               | 8 to 128 characters, lowercase, uppercase, digit and special character, must not contain the email name part |
-| Register   | country                                | Optional, maximum 100 characters                                                                             |
-| Profile    | fullName                               | Required, maximum 100                                                                                        |
-| Profile    | headline                               | Maximum 150                                                                                                  |
-| Profile    | bio                                    | Maximum 2000                                                                                                 |
-| Profile    | yearsOfExperience                      | 0 to 60, one decimal place                                                                                   |
-| Profile    | preferredBudgetMin, preferredBudgetMax | Not negative, two decimals, min must not exceed max                                                          |
-| Profile    | preferredCurrency                      | Required when a budget is sent, 3 letters                                                                    |
-| Skills     | skillId                                | Required, greater than 0, active skill, no duplicates                                                        |
-| Experience | title                                  | Required, maximum 150                                                                                        |
-| Experience | startDate, endDate                     | `yyyy-MM-dd`, `endDate` on or after `startDate`                                                              |
-| Portfolio  | projectUrl, imageUrl                   | Absolute `http` or `https` URL, maximum 500                                                                  |
+| Endpoint | Field | Rule |
+| --- | --- | --- |
+| Register | fullName | Required, 2 to 100 characters |
+| Register | email | Required, valid format, maximum 254 characters, part before `@` maximum 64, stored lowercase |
+| Register | password | 8 to 128 characters, lowercase, uppercase, digit and special character, must not contain the email name part |
+| Register | country | Optional, maximum 100 characters |
+| Profile | fullName | Required, 1 to 100 characters |
+| Profile | headline, bio | Maximum 150 and 2000 |
+| Profile | yearsOfExperience | 0 to 60, one decimal place |
+| Profile | preferredBudgetMin, preferredBudgetMax | Not negative, two decimals |
+| Profile | preferredCurrency | Three uppercase letters, required when a budget is sent |
+| Profile | linkedInUrl, gitHubUrl, portfolioWebsiteUrl | Absolute HTTP or HTTPS URL, maximum 500 |
+| Categories | categoryIds | Maximum 20, unique, must exist |
+| Skills | skills | Maximum 100, unique, known and active, years 0 to 60 |
+| Experience | jobTitle | Required, maximum 150 |
+| Experience | startDate, endDate | `yyyy-MM-dd`, `endDate` not before `startDate` |
+| Portfolio | projectName | Required, maximum 150 |
+| Portfolio | projectUrl, imageUrl | Absolute HTTP or HTTPS URL, maximum 500 |
+| Education | institution, degree | Required, maximum 200 and 150 |
+| Certifications | certificateName | Required, maximum 200 |
+| Languages | language, proficiencyLevel | Required, language maximum 50, proficiency from the enum |
+| Tracks | experienceLevel | `Junior`, `Mid-Level`, `Senior` or `Expert` |
+| CV upload | file | `.pdf` or `.docx`, maximum 5 MiB, extension and file signature must match |
+| Proposals | content | Required, maximum 10000 |
+| Assistant | content | Required, maximum 4000 |
+
+Per-user limits: 50 experiences, 50 portfolios, 30 education entries, 50 certifications and 20 languages.
 
 ---
 
-## 9. Planned product modules
+## 9. AI design
 
-The following modules come from the backend requirements specification. They are **not implemented yet**.
+The AI features run through a provider layer with a Gemini adapter.
 
-| Module                     | Planned capabilities                                                                                                                        |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Authentication             | Email verification, forgot and reset password, refresh token rotation, logout                                                               |
-| Professional profile       | Multiple professional tracks with their own experience level, education, certifications, languages, work preferences                        |
-| CV management              | Secure upload, validation, analysis workflow with statuses (Pending, Processing, Completed, Failed, NeedsReview), user review before saving |
-| Platform management        | Supported platforms, per-user connection records and statuses, connect and disconnect, monitoring preferences                               |
-| Opportunities              | Unified model across platforms, source and freshness labels, pagination, filters, sorting, statistics                                       |
-| Matching and scoring       | Match score, AI opportunity score, smart application prioritization                                                                         |
-| Proposals                  | Generation in three styles, versions, regeneration, submitted snapshots                                                                     |
-| AI assistant               | Conversations, messages, opportunity and proposal context                                                                                   |
-| Saved opportunities        | Save, remove, list, check                                                                                                                   |
-| Application tracking       | Applications from FreelanceRadar and external platforms, manual entry, statuses, statistics                                                 |
-| Notifications and settings | Notification list and preferences, theme, language, account management                                                                      |
-| Radar dashboard            | Aggregated dashboard API and career intelligence                                                                                            |
-
-Planned global API rules: versioning, consistent pagination and sorting, standard error responses, Swagger and OpenAPI documentation, and a test suite that covers each module.
-
----
-
-## 10. AI design (planned)
-
-### AI opportunity score
-
-The score ranges from 0 to 100 and uses these weights:
-
-| Factor                            | Weight |
-| --------------------------------- | ------ |
-| Skill and experience match        | 40%    |
-| Client hiring rate                | 40%    |
-| Budget fairness                   | 10%    |
-| Client reliability and reputation | 6%     |
-| Project clarity                   | 4%     |
-
-Design rules:
-
-- Missing data never counts as zero. The score is recalculated from the available factors, and the response reports coverage, missing factors, and whether the analysis is complete.
-- The hiring rate considers sample size. A client with two projects and two hires is not treated like a client with a large history.
-- A client is never labelled fraudulent without sufficient evidence.
-- The score is not a probability of winning the project.
-- AI priority and platform eligibility are separate concepts, and no universal application limit is assumed.
-
-### Proposal generator
-
-- Three distinct styles: short and direct, creative and persuasive, detailed and professional.
-- Uses the opportunity data, the confirmed professional profile, relevant portfolio projects, and the user instructions.
-- Never fabricates experience, skills, or projects.
-- Asks about four to five short questions only when essential information is missing.
-- The backend never submits a proposal automatically. The user reviews it first, and the exact submitted text is stored as a snapshot.
+| Feature | How it works |
+| --- | --- |
+| Professional context | Builds a summary of the user's profile for the AI prompts |
+| Matching | Deterministic. Compares the profile with the opportunity and caches the result |
+| Opportunity intelligence | Score from 0 to 100 with factors, coverage and a summary. A provider failure is reported in `aiStatus` and the deterministic summary remains |
+| Prioritization | Deterministic ranking of opportunities, with an explanation for each one |
+| Proposal generator | Generates proposals, can ask clarifying questions first, and keeps every version. Required skills are included in the prompt |
+| AI assistant | Conversations with stored messages, optionally tied to an opportunity or a proposal |
 
 ### AI failure handling
 
-Provider timeouts, rate limits, invalid responses, and outages return clear error codes. The backend does not return fabricated AI answers when the provider fails.
+| Provider failure | HTTP status |
+| --- | --- |
+| Timeout | 504 |
+| Rate limited, or token or usage limit | 429 |
+| Not configured, or provider unavailable | 503 |
+| Invalid response, or request rejected | 502 |
+
+These responses use `application/problem+json` with the title `AI provider request failed.` and a `providerStatus` extension.
 
 ---
 
-## 11. Freelance platform integration policy (planned)
+## 10. Freelance platform integration policy
 
-Planned platforms: Freelancer.com, Upwork, Mostaql, Nafezly, Khamsat.
+Platforms in the catalog: Freelancer.com, Upwork, Mostaql, Nafezly, Khamsat.
 
-- No fake integrations. Connection status reflects reality: Not Connected, Connecting, Under Review, Connected, Limited Access, Connection Expired, Connection Error.
+- No fake integrations. Connection status reflects reality.
 - Marketplace passwords are never stored.
-- Tokens are stored only when an authorized integration requires them, and they are protected.
 - A manual profile link does not grant access to private account data.
-- Data is labelled by source: Live, Synced, Manual, or Demo. Demo data is never presented as live.
+- Data is labelled by source. Demo data is never presented as live.
 - Real-time monitoring is not promised where a platform does not support it.
+- Today the platform endpoints are read-only. Connect, disconnect and sync are not built.
 
 ---
 
-## 12. Getting started
+## 11. Getting started
 
 ### Prerequisites
 
-- .NET SDK (TODO: exact version)
-- SQL Server instance
+- .NET 10 SDK
+- A SQL Server instance
 - Git
 
 ### Run locally
@@ -561,55 +329,57 @@ git clone https://github.com/AnsElgyarDev/FreelanceRadar.git
 cd FreelanceRadar/src/FreelanceRadar
 dotnet user-secrets set "Jwt:Key" "<your-long-random-secret>"
 dotnet user-secrets set "EncryptionSettings:Key" "<your-encryption-key>"
-dotnet run --launch-profile https
+dotnet run
 ```
 
-TODO: connection string setting name and how to apply migrations (command and migration project).
+The API runs locally at `http://localhost:5137`. In the Development environment the interactive docs are available at `/scalar/v1` and the OpenAPI document at `/openapi/v1.json`.
 
-Once the app is running in Development:
-
-| Resource     | URL                                      |
-| ------------ | ---------------------------------------- |
-| Scalar UI    | `https://localhost:7163/scalar/v1`       |
-| OpenAPI JSON | `https://localhost:7163/openapi/v1.json` |
-
-### Use the API in Scalar
+### Try it in Scalar
 
 1. Call `POST /api/auth/register`, then `POST /api/auth/login`.
 2. Copy the `token` from the login response.
 3. Authorize in Scalar with the Bearer token.
-4. Call `GET /api/users/me` to verify, then `GET /api/profile/me`.
+4. Call `GET /api/users/me` to verify, then `GET /api/profile/me/`.
 
 ---
 
-## 13. Configuration reference
+## 12. Configuration reference
 
-| Setting                    | Meaning                      | Required | Where              |
-| -------------------------- | ---------------------------- | -------- | ------------------ |
-| `Jwt:Key`                  | HS256 signing key            | Yes      | user-secrets       |
-| `Jwt:ExpiryMinutes`        | Token lifetime, currently 60 | Yes      | appsettings.json   |
-| `EncryptionSettings:Key`   | Encryption key               | Yes      | user-secrets       |
-| Database connection string | SQL Server connection        | Yes      | TODO: setting name |
+| Setting | Meaning | Where |
+| --- | --- | --- |
+| `Jwt:Key` | HS256 signing key | user-secrets |
+| `Jwt:ExpiryMinutes` | Access token lifetime | appsettings.json |
+| `EncryptionSettings:Key` | Encryption key | user-secrets |
+| Database connection string | SQL Server connection | appsettings.json or user-secrets |
+| AI provider settings | Gemini configuration and request timeout | appsettings.json and user-secrets |
 
 Never commit real secrets. Keep them in user-secrets for development.
 
 ---
 
-## 14. CORS and frontend integration
+## 13. CORS and frontend integration
 
-- Program.cs currently allows the origin `http://localhost:3000`.
-- The frontend origin and port are not final yet. TODO: confirm with the frontend developer.
-- Recommended for the frontend in development: use `https://localhost:7163`, because HTTPS redirection can break the CORS preflight on plain http.
-- On a `401` response, send the user back to login. Tokens last 60 minutes and cannot be refreshed.
+- Program.cs allows the origins `http://localhost:3000` and `http://localhost:5173`.
+- Start with [docs/FRONTEND_API_CONTRACT.md](docs/FRONTEND_API_CONTRACT.md), then [docs/FRONTEND_INTEGRATION_GUIDE.md](docs/FRONTEND_INTEGRATION_GUIDE.md).
+- On a `401` response, refresh the token with `POST /api/auth/refresh`, and send the user to login if that fails.
 - Use the `errors` object of a `400` response to show messages next to the matching form fields.
-- Load category and skill ids from the API.
+- Load category, skill and track ids from the API.
+- Do not add `/api` to the root-mapped profile credential and track routes, and do not omit it from the others.
 
 ---
 
-## 15. Project structure
+## 14. Project structure
 
 ```text
 FreelanceRadar/
+├── docs/
+│   ├── Design.md
+│   ├── Spec.md
+│   ├── P1-Plan.md
+│   ├── P2-Plan.md
+│   ├── FRONTEND_API_CONTRACT.md
+│   └── FRONTEND_INTEGRATION_GUIDE.md
+├── reports/
 ├── src/
 │   └── FreelanceRadar/
 │       ├── Data/
@@ -621,70 +391,57 @@ FreelanceRadar/
 ├── tests/
 │   └── FreelanceRadar.Tests/
 ├── Dockerfile
-├── .dockerignore
-├── .gitignore
 └── FreelanceRadar.slnx
 ```
 
-TODO: confirm the full folder list from the repository.
+The `reports` folder holds one implementation report per feature.
 
 ---
 
-## 16. Testing
+## 15. Testing
 
-A test project exists at `tests/FreelanceRadar.Tests`. The commit history shows tests for the catalog endpoints (categories, skills, and skills catalog).
+The test project runs integration tests against SQL Server and covers authentication, profile, catalog, skills, experiences, portfolios, opportunities, saved opportunities, applications, preferences, matching, dashboard, intelligence, prioritization, proposals and the assistant.
 
 ```powershell
 dotnet test
 ```
 
-TODO: test framework, current coverage, and which endpoint groups have tests.
+The suite has 552 tests.
 
 ---
 
-## 17. Troubleshooting
+## 16. Troubleshooting
 
-| Symptom                       | Likely cause                                       | Fix                                                                    |
-| ----------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------- |
-| 400 with an `errors` object   | Validation failed                                  | Read each message under its field key                                  |
-| 400 with `detail`             | Malformed JSON, wrong type, or bad date format     | Check the body and use `yyyy-MM-dd` for dates                          |
-| 401 on login                  | Wrong email or password                            | Use the same password you registered with                              |
-| 401 on a protected call       | Missing, invalid, or expired token                 | Log in again and send `Authorization: Bearer <token>`                  |
-| 403 on `/api/users/`          | The user is not Admin                              | Use an Admin account                                                   |
-| 404 on `/me/experiences/{id}` | The item does not exist or belongs to another user | Check the id                                                           |
-| 409 on register               | Email already registered                           | Use another email or log in                                            |
-| CORS error in the browser     | Frontend origin is not allowed                     | Add the frontend origin in Program.cs and use `https://localhost:7163` |
-| Scalar is not available       | App is not running in Development                  | Set the Development environment                                        |
-
----
-
-## 18. Roadmap
-
-Based on the gap between implemented features and the specification.
-
-1. Authentication hardening: refresh tokens, logout, email verification, password reset, `isActive` check on login.
-2. Profile completion: professional tracks, education, certifications, languages.
-3. Opportunities: unified model, pagination, filtering, sorting.
-4. Saved opportunities and application tracking.
-5. CV upload and analysis workflow.
-6. Platform connection records and honest status handling.
-7. Matching, AI opportunity score, and proposal generator.
-8. AI assistant, notifications, settings, and the radar dashboard.
+| Symptom | Likely cause | Fix |
+| --- | --- | --- |
+| 400 with an `errors` object | Validation failed | Read each message under its field key |
+| 400 with `detail` | Malformed JSON, wrong type, or bad date format | Check the body and use `yyyy-MM-dd` for dates |
+| 401 on login | Wrong email or password | Use the same password you registered with |
+| 401 on a protected call | Missing, invalid, or expired token | Refresh the token or log in again |
+| 403 on login | The account is inactive | Contact an admin |
+| 403 on `/api/users/` | The user is not Admin | Use an Admin account |
+| 404 on a resource | It does not exist or belongs to another user | Check the id |
+| 409 on register | Email already registered | Use another email or log in |
+| 502, 503, 504 or 429 on proposals and assistant | AI provider problem | Check the `providerStatus` and the provider configuration |
+| CORS error in the browser | Frontend origin is not allowed | Add the origin in Program.cs |
+| Scalar is not available | App is not running in Development | Set the Development environment |
 
 ---
 
-## 19. Team and contributing
+## 17. Known limitations
 
-| Name          | Role               |
-| ------------- | ------------------ |
-| Anas El-Gayar | Backend developer  |
-| TODO          | Frontend developer |
-| TODO          | Software tester    |
-
-Use conventional commit messages, for example `feat(AuthEndpoints): ...` or `test(catalog): ...`. TODO: branching and pull request rules.
+- Notifications, proposal performance learning, account settings and platform connect and sync are not built.
+- CV analysis starts as an empty draft. Confirming it saves only the summary into the profile bio. No real text extraction runs.
+- The email sender logs messages instead of sending them, so verification and reset emails are not delivered until a real sender is configured.
+- Login does not require a verified email.
+- There is no rate limiting.
 
 ---
 
-## 20. License
+## 18. Team
 
-TODO: choose a license.
+| Name | Role |
+| --- | --- |
+| Anas El-Gayar | Backend developer |
+
+Use conventional commit messages, for example `feat(AuthEndpoints): ...` or `test(catalog): ...`.
